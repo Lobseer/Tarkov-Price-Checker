@@ -152,3 +152,14 @@ GEMINI.md
 .aider*
 .continue/
 .github/copilot-instructions.md
+
+# Personal editor settings
+.vscode/
+
+# Debug symbols and NuGet leftovers; the build only needs headers and .targets
+*.pdb
+*.nupkg
+.signature.p7s
+
+# Never commit keys
+tarkovMarketApiKey.txt
