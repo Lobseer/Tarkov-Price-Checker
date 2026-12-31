@@ -11,6 +11,7 @@ import {
 } from "../../models/UserConfig";
 import { TextKey } from "../../models/i18n";
 import { setLanguage, useLanguage } from "../state/language";
+import { classNames } from "../../utils";
 
 const LANGUAGES: [Language, string][] = [["ru", "Русский"], ["en", "English"]];
 
@@ -672,7 +673,7 @@ export default function Settings({
   return (
     <div className="fixed inset-0 bg-stone-900/95 z-50 flex justify-center overflow-y-auto max-h-screen py-4 font-['Bender'] tracking-wide [scrollbar-width:thin] [scrollbar-color:#57534e_transparent]">
       <div className="bg-stone-800/70 border border-stone-700 rounded-lg p-4 max-w-md w-full mx-4 h-fit">
-        <div className="flex justify-between items-center mb-2">
+        <div className={classNames("flex justify-between items-center mb-2", isFrameless && "draggable")}>
           <h2 className="text-[11px] uppercase tracking-widest text-stone-400 font-bold">{t("Settings")}</h2>
           <div className="flex items-center gap-2">
             <button

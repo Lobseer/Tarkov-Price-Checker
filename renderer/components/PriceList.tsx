@@ -405,7 +405,9 @@ export default function PriceList() {
         <div
           className={classNames(
             "shrink-0 flex items-center gap-2 rounded border border-stone-700 bg-stone-800/70 px-2.5 py-1.5 mb-2",
-            isFrameless && "draggable"
+            // Drag areas ignore stacking: under Settings this would take the
+            // clicks meant for its buttons, so its own title row drags instead
+            isFrameless && !showSettings && "draggable"
           )}
         >
           <img src={Logo} alt="" className="w-5 h-5 rounded-sm" draggable={false} />
