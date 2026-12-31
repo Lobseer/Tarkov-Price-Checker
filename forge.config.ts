@@ -25,16 +25,16 @@ const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
     ignore: (file) => !!file && !isPackaged(file),
-    electronZipDir: process.env.ORBB_ELECTRON_ZIP_DIR,
+    electronZipDir: process.env.TPC_ELECTRON_ZIP_DIR,
     extraResource: [
       // Both language models ship beside ocr_cpp.exe.
-      process.env.ORBB_OCR_DIR || "lib/ocr",
+      process.env.TPC_OCR_DIR || "lib/ocr",
       "icon.ico",
       "maps",
       // "renderer/assets/item-scanned.wav",
       // "renderer/assets/item-upped.wav",
     ],
-    name: "ORBBToolTip",
+    name: "TarkovPriceChecker",
     icon: "icon.ico",
   },
   rebuildConfig: {},

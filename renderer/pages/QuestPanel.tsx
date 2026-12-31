@@ -24,8 +24,8 @@ type Drag = {
   startWidth: number;
 };
 
-const COLLAPSED_KEY = "orbb.questPanel.collapsed";
-const SHOW_DONE_KEY = "orbb.questPanel.showDone";
+const COLLAPSED_KEY = "tpc.questPanel.collapsed";
+const SHOW_DONE_KEY = "tpc.questPanel.showDone";
 type SectionKey = "map" | "anywhere";
 // Where a change came from, at a glance
 const CHANGE_MARKS = { scan: "\u25ce", game: "\u25cf", raid: "\u25b8", tracker: "\u21ba" } as const;
@@ -33,7 +33,7 @@ const CHANGE_COLOURS = {
   scan: "text-amber-500",
   game: "text-green-500",
   raid: "text-sky-400",
-  tracker: "text-stone-500",
+  tracker: "text-surface-500",
 } as const;
 const CHANGE_SOURCES = {
   scan: "Read off the Tasks screen",
@@ -237,7 +237,7 @@ export function QuestPanel() {
     : scanStatus?.endedAt
       ? {
           label: "Scanner off",
-          tone: scanStatus.updates > 0 ? "text-green-400" : "text-stone-500",
+          tone: scanStatus.updates > 0 ? "text-green-400" : "text-surface-500",
           title: "What the last scan changed" as string | undefined,
           detail: `last scan: ${[`${scanStatus.tasks} tasks`, newTasks, plural(scanStatus.updates, "update")]
             .filter(Boolean)
@@ -245,7 +245,7 @@ export function QuestPanel() {
         }
       : {
           label: "Scanner off",
-          tone: "text-stone-600",
+          tone: "text-surface-600",
           title: undefined as string | undefined,
           detail: "open Tasks, click here",
         };
@@ -254,14 +254,14 @@ export function QuestPanel() {
     <ShowDoneContext.Provider value={showDone}>
     <DragContext.Provider value={dragApi}>
     <div
-      className={`group relative h-full w-full flex flex-col rounded-l-lg border border-stone-700 text-stone-200 font-['Bender'] tracking-wide transition-transform duration-[260ms] ease-out overflow-hidden ${
+      className={`group relative h-full w-full flex flex-col rounded-l-lg border border-surface-700 text-surface-200 font-['Bender'] tracking-wide transition-transform duration-[260ms] ease-out overflow-hidden ${
         visible ? "translate-x-0" : "translate-x-full"
       }`}
-      style={{ backgroundColor: `rgba(28, 25, 23, ${opacity})` }}
+      style={{ backgroundColor: `rgb(var(--surface-900) / ${opacity})` }}
     >
       {/* DRAG HANDLE */}
       <div
-        className="shrink-0 h-5 flex items-center justify-center cursor-grab active:cursor-grabbing text-stone-600 hover:text-stone-400 select-none"
+        className="shrink-0 h-5 flex items-center justify-center cursor-grab active:cursor-grabbing text-surface-600 hover:text-surface-400 select-none"
         title="Drag to move"
         onPointerDown={startDrag("move")}
         onPointerMove={onDragMove}
@@ -274,7 +274,7 @@ export function QuestPanel() {
       {/* TOP-LEFT BUTTONS */}
       <div className="absolute top-0.5 left-1.5 flex items-center gap-1">
         <button
-          className="h-4 px-1.5 rounded text-[11px] leading-none text-stone-400 hover:text-white hover:bg-stone-700/70"
+          className="h-4 px-1.5 rounded text-[11px] leading-none text-surface-400 hover:text-white hover:bg-surface-700/70"
           title="Close the quest panel"
           onClick={() => window.electron.closePanel()}
         >
@@ -282,7 +282,7 @@ export function QuestPanel() {
         </button>
         {data?.hasMapImage && (
           <button
-            className="h-4 px-1.5 rounded text-[10px] uppercase tracking-wider leading-none text-stone-400 hover:text-white hover:bg-stone-700/70"
+            className="h-4 px-1.5 rounded text-[10px] uppercase tracking-wider leading-none text-surface-400 hover:text-white hover:bg-surface-700/70"
             title="Show / hide the map"
             onClick={() => window.electron.toggleMap()}
           >
@@ -306,7 +306,7 @@ export function QuestPanel() {
         }}
         onPointerUp={() => window.electron.setPanelOpacity(opacity, true)}
         onKeyUp={() => window.electron.setPanelOpacity(opacity, true)}
-        className="orbb-slider absolute top-[8px] right-2.5 w-12 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+        className="panel-slider absolute top-[8px] right-2.5 w-12 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
       />
 
       {/* SCANNER STATE (always visible; click to start / stop) */}
@@ -315,7 +315,7 @@ export function QuestPanel() {
           className={`w-full flex items-center gap-1.5 px-1.5 py-0.5 rounded border text-[10px] uppercase tracking-wider ${
             scanStatus?.active
               ? "border-amber-500/60 bg-amber-500/10 text-amber-400"
-              : "border-stone-700 bg-stone-800/50 text-stone-500 hover:text-stone-300 hover:border-stone-600"
+              : "border-surface-700 bg-surface-800/50 text-surface-500 hover:text-surface-300 hover:border-surface-600"
           }`}
           title={
             scanStatus?.active
@@ -326,7 +326,7 @@ export function QuestPanel() {
         >
           <span
             className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-              scanStatus?.active ? "bg-amber-400 animate-pulse" : "bg-stone-600"
+              scanStatus?.active ? "bg-amber-400 animate-pulse" : "bg-surface-600"
             }`}
           />
           <span>{scanner.label}</span>
@@ -349,30 +349,30 @@ export function QuestPanel() {
       <div
         ref={listRef}
         onScroll={onListScroll}
-        className="flex-1 min-h-0 overflow-y-auto px-3 pb-2 space-y-3 [scrollbar-width:thin] [scrollbar-color:#57534e_transparent]"
+        className="flex-1 min-h-0 overflow-y-auto px-3 pb-2 space-y-3 [scrollbar-width:thin] [scrollbar-color:#456591_transparent]"
         style={{ opacity }}
       >
         {data?.hasProgress && (
-          <div className="sticky top-0 z-20 -mx-3 px-3 pt-1 pb-1 bg-[#1c1917] flex items-baseline gap-1.5">
+          <div className="sticky top-0 z-20 -mx-3 px-3 pt-1 pb-1 bg-surface-900 flex items-baseline gap-1.5">
             {section === "map" ? (
               <button
-                className="text-[11px] uppercase tracking-widest text-stone-400 hover:text-white font-bold flex items-center gap-1.5"
+                className="text-[11px] uppercase tracking-widest text-surface-400 hover:text-white font-bold flex items-center gap-1.5"
                 onClick={() => setPickerOpen((open) => !open)}
                 title="Choose a map"
               >
                 <span>{mapLabel}</span>
-                {data.here.length > 0 && <span className="text-stone-600">{data.here.length}</span>}
-                <span className="text-stone-500 text-[9px]">{pickerOpen ? "▲" : "▼"}</span>
+                {data.here.length > 0 && <span className="text-surface-600">{data.here.length}</span>}
+                <span className="text-surface-500 text-[9px]">{pickerOpen ? "▲" : "▼"}</span>
               </button>
             ) : (
-              <span className="text-[11px] uppercase tracking-widest text-stone-500 font-bold">
+              <span className="text-[11px] uppercase tracking-widest text-surface-500 font-bold">
                 Anywhere
-                <span className="ml-1.5 text-stone-600">{data.anywhere.length}</span>
+                <span className="ml-1.5 text-surface-600">{data.anywhere.length}</span>
               </span>
             )}
             <button
               className={`ml-auto text-[11px] uppercase tracking-widest font-bold flex items-center gap-1 shrink-0 ${
-                showDone ? "text-green-400 hover:text-green-300" : "text-stone-500 hover:text-stone-300"
+                showDone ? "text-green-400 hover:text-green-300" : "text-surface-500 hover:text-surface-300"
               }`}
               onClick={toggleShowDone}
               title={showDone ? "Hide finished objectives" : "Show finished objectives"}
@@ -387,7 +387,7 @@ export function QuestPanel() {
 
         {data && !data.hasProgress && (
           <Hint>
-            No quest data yet. Connect TarkovTracker in ORBB settings, or make
+            No quest data yet. Connect TarkovTracker in Tarkov Price Checker settings, or make
             sure the EFT logs folder setting points at your game's Logs
             directory.
           </Hint>
@@ -397,10 +397,10 @@ export function QuestPanel() {
           <div data-section="map">
 
             {pickerOpen && (
-              <div className="mb-2 rounded bg-stone-800 border border-stone-700 p-1 grid grid-cols-2 gap-0.5 text-sm">
+              <div className="mb-2 rounded bg-surface-800 border border-surface-700 p-1 grid grid-cols-2 gap-0.5 text-sm">
                 <button
-                  className={`text-left px-2 py-0.5 rounded hover:bg-stone-700 ${
-                    !data.mapOverride ? "text-green-400" : "text-stone-300"
+                  className={`text-left px-2 py-0.5 rounded hover:bg-surface-700 ${
+                    !data.mapOverride ? "text-green-400" : "text-surface-300"
                   }`}
                   onClick={() => {
                     window.electron.selectPanelMap(null);
@@ -412,10 +412,10 @@ export function QuestPanel() {
                 {data.maps.map((m) => (
                   <button
                     key={m.nameId}
-                    className={`text-left px-2 py-0.5 rounded hover:bg-stone-700 ${
+                    className={`text-left px-2 py-0.5 rounded hover:bg-surface-700 ${
                       data.mapOverride && m.nameId === data.mapNameId
                         ? "text-green-400"
-                        : "text-stone-300"
+                        : "text-surface-300"
                     }`}
                     onClick={() => {
                       window.electron.selectPanelMap(m.nameId);
@@ -448,8 +448,8 @@ export function QuestPanel() {
                           map && window.electron.selectPanelMap(map.nameId)
                         }
                       >
-                        <span className="text-stone-300">{m.mapName}</span>
-                        <span className="text-stone-500 tabular-nums">
+                        <span className="text-surface-300">{m.mapName}</span>
+                        <span className="text-surface-500 tabular-nums">
                           {m.quests}
                         </span>
                       </button>
@@ -465,7 +465,7 @@ export function QuestPanel() {
           <div data-section="anywhere">
             <SectionTitle>
               Anywhere
-              <span className="ml-1.5 text-stone-600">{data.anywhere.length}</span>
+              <span className="ml-1.5 text-surface-600">{data.anywhere.length}</span>
             </SectionTitle>
             <QuestList
               quests={applyOrder(data.anywhere)}
@@ -482,7 +482,7 @@ export function QuestPanel() {
           </div>
         ) : (
           data && (
-            <div className="text-[11px] text-stone-500 px-1 pt-1">
+            <div className="text-[11px] text-surface-500 px-1 pt-1">
               {data.scanned
                 ? `Tasks screen scanned ${timeAgo(data.scanned.at)} (${data.scanned.count} tasks). `
                 : "Open the game's Tasks screen and press ], then scroll and click through your tasks for ~45s. "}
@@ -498,13 +498,13 @@ export function QuestPanel() {
                 <span className={`shrink-0 ${CHANGE_COLOURS[c.source]}`} title={CHANGE_SOURCES[c.source]}>
                   {CHANGE_MARKS[c.source]}
                 </span>
-                <span className="text-stone-400 min-w-0">{c.text}</span>
-                <span className="ml-auto shrink-0 text-stone-600 tabular-nums">{timeAgo(c.at)}</span>
+                <span className="text-surface-400 min-w-0">{c.text}</span>
+                <span className="ml-auto shrink-0 text-surface-600 tabular-nums">{timeAgo(c.at)}</span>
               </div>
             ))}
             {data.changes.length > 3 && (
               <button
-                className="text-[10px] uppercase tracking-widest text-stone-600 hover:text-stone-400"
+                className="text-[10px] uppercase tracking-widest text-surface-600 hover:text-surface-400"
                 onClick={() => setChangesOpen((open) => !open)}
               >
                 {changesOpen ? "show less" : `show all ${data.changes.length}`}
@@ -516,7 +516,7 @@ export function QuestPanel() {
 
       {/* RESIZE GRIP (bottom-left corner: width + height) */}
       <div
-        className="absolute left-0 bottom-0 w-5 h-5 cursor-nesw-resize flex items-end justify-start p-0.5 text-stone-600 hover:text-stone-300 select-none"
+        className="absolute left-0 bottom-0 w-5 h-5 cursor-nesw-resize flex items-end justify-start p-0.5 text-surface-600 hover:text-surface-300 select-none"
         title="Drag to resize"
         onPointerDown={startDrag("resize")}
         onPointerMove={onDragMove}
@@ -566,12 +566,12 @@ function timeAgo(at: number): string {
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <div className="text-sm text-stone-400 px-1 py-2">{children}</div>;
+  return <div className="text-sm text-surface-400 px-1 py-2">{children}</div>;
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[11px] uppercase tracking-widest text-stone-500 font-bold mb-1 pt-1">
+    <div className="text-[11px] uppercase tracking-widest text-surface-500 font-bold mb-1 pt-1">
       {children}
     </div>
   );
@@ -649,9 +649,9 @@ function Quest({
         e.preventDefault();
         if (scanned) window.electron.forgetQuestTask(quest.id);
       }}
-      className={`group/quest relative rounded bg-stone-800/70 px-2.5 py-1.5 select-none ${
+      className={`group/quest relative rounded bg-surface-800/70 px-2.5 py-1.5 select-none ${
         drag?.draggingId === quest.id
-          ? "opacity-60 ring-1 ring-stone-500 cursor-grabbing"
+          ? "opacity-60 ring-1 ring-surface-500 cursor-grabbing"
           : "active:cursor-grabbing"
       }`}
     >
@@ -673,7 +673,7 @@ Right-click to throw this reading away` : quest.name}
             K
           </span>
         )}
-        <span className="ml-auto text-[11px] text-stone-500 shrink-0">
+        <span className="ml-auto text-[11px] text-surface-500 shrink-0">
           {finished && (
             <span className="text-green-400 font-bold mr-1.5" title="Every objective is done - hand it in">DONE</span>
           )}
@@ -682,7 +682,7 @@ Right-click to throw this reading away` : quest.name}
           )}
           {quest.expiresAt !== undefined && <TimeLeft at={quest.expiresAt} />}
           {quest.percent !== undefined && (
-            <span className="text-stone-300 tabular-nums mr-1.5">
+            <span className="text-surface-300 tabular-nums mr-1.5">
               {quest.percent}%
             </span>
           )}
@@ -714,7 +714,7 @@ function TimeLeft({ at }: { at: number }) {
   const left = days > 0 ? `${days}d ${hours % 24}h` : hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
   return (
     <span
-      className={`tabular-nums mr-1.5 ${hours < 3 ? "text-amber-400" : "text-stone-400"}`}
+      className={`tabular-nums mr-1.5 ${hours < 3 ? "text-amber-400" : "text-surface-400"}`}
       title="Time left before this task rotates out"
     >
       {left}
@@ -725,7 +725,7 @@ function TimeLeft({ at }: { at: number }) {
 function Objective({ objective: o }: { objective: QuestPanelObjective }) {
   // White = still to do; finished ones (only listed with the "done" toggle
   // on) sit back in a darker grey
-  const color = o.done ? "text-stone-500" : "text-stone-200";
+  const color = o.done ? "text-surface-500" : "text-surface-200";
   return (
     <div className={`flex items-start gap-1.5 text-[13px] leading-snug ${color}`}>
       <span className="mt-[3px] shrink-0 font-mono text-[11px]">
@@ -733,10 +733,10 @@ function Objective({ objective: o }: { objective: QuestPanelObjective }) {
       </span>
       <span className="min-w-0">
         {o.text}
-        {o.optional && <span className="text-stone-500"> (optional)</span>}
+        {o.optional && <span className="text-surface-500"> (optional)</span>}
       </span>
       {!o.done && o.total > 1 && (
-        <span className="ml-auto shrink-0 text-stone-400 text-xs tabular-nums">
+        <span className="ml-auto shrink-0 text-surface-400 text-xs tabular-nums">
           {o.count}/{o.total}
         </span>
       )}

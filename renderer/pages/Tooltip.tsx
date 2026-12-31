@@ -107,7 +107,7 @@ export function Tooltip() {
     // The measured element is the row, so the reported size covers both boxes
     return (
       <div ref={rootRef} className="flex items-start gap-1 w-fit h-fit">
-        <div className="block items-center p-1.5 bg-stone-900/95 border border-stone-700 rounded h-fit w-fit text-sm text-stone-300 font-['Bender'] font-black tracking-wide overflow-y-hidden">
+        <div className="block items-center p-1.5 bg-surface-900/95 border border-surface-700 rounded h-fit w-fit text-sm text-surface-300 font-['Bender'] font-black tracking-wide overflow-y-hidden">
           {/* ITEM NAME */}
           <div className="w-fit whitespace-nowrap text-[15px] text-white">
             {itemShortName(lang, item)}
@@ -115,10 +115,10 @@ export function Tooltip() {
 
           {/* FLEA MARKET: what the whole item is worth, then per slot */}
           <div className="whitespace-nowrap">
-            {item.availableOnFleaMarket && item.prices.stale && <span className="text-stone-400">{t("Old quote")} · </span>}
+            {item.availableOnFleaMarket && item.prices.stale && <span className="text-surface-400">{t("Old quote")} · </span>}
             {item.availableOnFleaMarket ? (
               fleaLocked ? (
-                <span className="text-stone-500 tracking-wider">
+                <span className="text-surface-500 tracking-wider">
                   <span className="font-['Nunito']">{symbol}</span>
                   {formatNumber(lang, fleaPriceToUse)}
                   <span className="ml-1 text-[12px]">
@@ -132,7 +132,7 @@ export function Tooltip() {
                     {formatNumber(lang, fleaPriceToUse)}
                   </span>
                   {perSlot && (
-                    <span className="ml-1.5 text-[12px] text-stone-500 tracking-wider">
+                    <span className="ml-1.5 text-[12px] text-surface-500 tracking-wider">
                       <span className="font-['Nunito']">{symbol}</span>
                       {formatNumber(lang, fleaPricePerSlot)}{t("/slot")}
                     </span>
@@ -140,7 +140,7 @@ export function Tooltip() {
                 </>
               )
             ) : (
-              <span className="text-stone-400">{t("Unavailable on Flea")}</span>
+              <span className="text-surface-400">{t("Unavailable on Flea")}</span>
             )}
           </div>
 
@@ -155,7 +155,7 @@ export function Tooltip() {
               {traderName(lang, item.prices?.trader) || "N/A"})
             </span>
             {perSlot && traderPrice > 0 && (
-              <span className="ml-1.5 text-[12px] text-stone-500 tracking-wider">
+              <span className="ml-1.5 text-[12px] text-surface-500 tracking-wider">
                 <span className="font-['Nunito']">₽</span>
                 {formatNumber(lang, traderPricePerSlot)}{t("/slot")}
               </span>
@@ -167,7 +167,7 @@ export function Tooltip() {
             <TooltipTask key={index} task={task} />
           ))}
           {hiddenTaskCount > 0 && (
-            <div className="whitespace-nowrap text-stone-500">
+            <div className="whitespace-nowrap text-surface-500">
               {t("+{n} more", hiddenTaskCount)}
             </div>
           )}
@@ -192,15 +192,15 @@ export function Tooltip() {
 function AmmoArmor({ ratings }: { ratings: readonly number[] }) {
   const { t } = useLanguage();
   return (
-    <div className="p-1.5 bg-stone-900/95 border border-stone-700 rounded h-fit w-fit text-sm text-stone-300 font-['Bender'] font-black tracking-wide">
-      <div className="whitespace-nowrap text-[11px] text-stone-500 leading-tight">
+    <div className="p-1.5 bg-surface-900/95 border border-surface-700 rounded h-fit w-fit text-sm text-surface-300 font-['Bender'] font-black tracking-wide">
+      <div className="whitespace-nowrap text-[11px] text-surface-500 leading-tight">
         {t("ARMOR")}
       </div>
       {ARMOR_CLASSES.map((armorClass, index) => {
         const { bg, fg } = gradeStyle(ratings[index]);
         return (
           <div key={armorClass} className="flex items-center gap-1 mt-0.5">
-            <span className="w-5 text-right text-[12px] text-stone-400">
+            <span className="w-5 text-right text-[12px] text-surface-400">
               {armorClass}
             </span>
             <span
@@ -233,8 +233,8 @@ function AmmoDamage({
   const { bg, fg } = gradeStyle(tier);
 
   return (
-    <div className="p-1.5 bg-stone-900/95 border border-stone-700 rounded h-fit w-fit text-sm text-stone-300 font-['Bender'] font-black tracking-wide">
-      <div className="whitespace-nowrap text-[11px] text-stone-500 leading-tight">
+    <div className="p-1.5 bg-surface-900/95 border border-surface-700 rounded h-fit w-fit text-sm text-surface-300 font-['Bender'] font-black tracking-wide">
+      <div className="whitespace-nowrap text-[11px] text-surface-500 leading-tight">
         {t("DMG")}
       </div>
       <div className="flex items-center gap-1 mt-0.5">
@@ -261,7 +261,7 @@ function TooltipTask({ task }: { task: ItemTask }) {
     task.status === "active"
       ? "text-green-400"
       : task.status === "locked"
-        ? "text-stone-500"
+        ? "text-surface-500"
         : "";
 
   return (

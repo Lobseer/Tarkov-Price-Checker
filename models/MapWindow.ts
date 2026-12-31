@@ -9,7 +9,7 @@ export type MapWindowBounds = { x: number; y: number; width: number; height: num
 export type MapWindowData = {
   mapNameId: string | null;
   mapName: string | null;
-  // orbbmap:// URL of the image, or null when no image file exists
+  // tpcmap:// URL of the image, or null when no image file exists
   imageUrl: string | null;
 };
 

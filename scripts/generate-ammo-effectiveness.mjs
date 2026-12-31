@@ -32,7 +32,7 @@ const OUT = new URL("../models/ammoEffectiveness.generated.ts", import.meta.url)
 
 const HEADERS = {
   "User-Agent":
-    "ORBBToolTip ammo table generator (+https://github.com/Magicard/orbb-tooltip)",
+    "TarkovPriceChecker ammo table generator (+https://github.com/Lobseer/Tarkov-Price-Checker)",
 };
 
 // Below this the page has almost certainly been restructured, and shipping a

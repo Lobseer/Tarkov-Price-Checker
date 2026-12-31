@@ -671,23 +671,23 @@ export default function Settings({
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-900/95 z-50 flex justify-center overflow-y-auto max-h-screen py-4 font-['Bender'] tracking-wide [scrollbar-width:thin] [scrollbar-color:#57534e_transparent]">
-      <div className="bg-stone-800/70 border border-stone-700 rounded-lg p-4 max-w-md w-full mx-4 h-fit">
+    <div className="fixed inset-0 bg-surface-900/95 z-50 flex justify-center overflow-y-auto max-h-screen py-4 font-['Bender'] tracking-wide [scrollbar-width:thin] [scrollbar-color:rgb(var(--surface-600))_transparent]">
+      <div className="bg-surface-800/70 border border-surface-700 rounded-lg p-4 max-w-md w-full mx-4 h-fit">
         <div className={classNames("flex justify-between items-center mb-2", isFrameless && "draggable")}>
-          <h2 className="text-[11px] uppercase tracking-widest text-stone-400 font-bold">{t("Settings")}</h2>
+          <h2 className="text-[11px] uppercase tracking-widest text-surface-400 font-bold">{t("Settings")}</h2>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowHelp(x => !x)}
-              className={showHelp ? "bg-stone-50 hover:bg-stone-100 transition-colors p-1 rounded-md" : "bg-stone-800 hover:bg-stone-900 transition-colors p-1 rounded-md"}
+              className={showHelp ? "bg-surface-50 hover:bg-surface-100 transition-colors p-1 rounded-md" : "bg-surface-800 hover:bg-surface-900 transition-colors p-1 rounded-md"}
               aria-label={t("Help")}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className={showHelp ? "size-6 fill-stone-800" : "size-6 fill-stone-50"}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className={showHelp ? "size-6 fill-surface-800" : "size-6 fill-surface-50"}>
                 <path d="M224 224C224 171 267 128 320 128C373 128 416 171 416 224C416 266.7 388.1 302.9 349.5 315.4C321.1 324.6 288 350.7 288 392L288 416C288 433.7 302.3 448 320 448C337.7 448 352 433.7 352 416L352 392C352 390.3 352.6 387.9 355.5 384.7C358.5 381.4 363.4 378.2 369.2 376.3C433.5 355.6 480 295.3 480 224C480 135.6 408.4 64 320 64C231.6 64 160 135.6 160 224C160 241.7 174.3 256 192 256C209.7 256 224 241.7 224 224zM320 576C342.1 576 360 558.1 360 536C360 513.9 342.1 496 320 496C297.9 496 280 513.9 280 536C280 558.1 297.9 576 320 576z"/>
               </svg>
             </button>
             <button
               onClick={onClose}
-              className="text-white hover:text-stone-300 transition-colors"
+              className="text-white hover:text-surface-300 transition-colors"
               aria-label={t("Close settings")}
             >
               <svg
@@ -738,13 +738,13 @@ export default function Settings({
 
           <div>
             <h3 className="text-lg font-semibold mb-2">{t("Need help?")}</h3>
-            <p className="text-sm text-stone-300">
-              {t("For help or more info about the project, see")} <a href="https://github.com/Magicard/orbb-tooltip" target="_blank" rel="noreferrer" className="text-green-500 hover:text-green-600">github.com/Magicard/orbb-tooltip</a>
+            <p className="text-sm text-surface-300">
+              {t("For help or more info about the project, see")} <a href="https://github.com/Lobseer/Tarkov-Price-Checker" target="_blank" rel="noreferrer" className="text-accent-500 hover:text-accent-600">github.com/Lobseer/Tarkov-Price-Checker</a>
             </p>
           </div>
 
-          <div className="border-t border-stone-600 pt-4">
-            <p className="text-sm text-stone-400 text-center">
+          <div className="border-t border-surface-600 pt-4">
+            <p className="text-sm text-surface-400 text-center">
               {t("Made by Sammer")}
             </p>
           </div>
@@ -756,7 +756,7 @@ export default function Settings({
               <div
                 role="radiogroup"
                 aria-label="Язык / Language"
-                className="inline-flex shrink-0 rounded-md overflow-hidden border border-stone-600"
+                className="inline-flex shrink-0 rounded-md overflow-hidden border border-surface-600"
               >
                 {LANGUAGES.map(([code, label]) => (
                   <button
@@ -766,8 +766,8 @@ export default function Settings({
                     onClick={() => handleLanguageChange(code)}
                     className={`px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                       lang === code
-                        ? "bg-green-500 text-white"
-                        : "bg-stone-700 text-stone-300 hover:bg-stone-600"
+                        ? "bg-accent-500 text-white"
+                        : "bg-surface-700 text-surface-300 hover:bg-surface-600"
                     }`}
                   >
                     {label}
@@ -784,7 +784,7 @@ export default function Settings({
                 >
                   {t("Sound Effects")}
                 </label>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   {t("Play a sound when items are scanned")}
                 </p>
               </div>
@@ -792,7 +792,7 @@ export default function Settings({
                 id="sound-toggle"
                 onClick={() => handleSoundToggle(!localSoundEnabled)}
                 className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                  localSoundEnabled ? "bg-green-500" : "bg-stone-600"
+                  localSoundEnabled ? "bg-accent-500" : "bg-surface-600"
                 }`}
                 role="switch"
                 aria-checked={localSoundEnabled}
@@ -815,7 +815,7 @@ export default function Settings({
                   >
                     {t("Volume")}
                   </label>
-                  <span className="text-sm text-stone-400">
+                  <span className="text-sm text-surface-400">
                     {Math.round(localSoundVolume * 100)}%
                   </span>
                 </div>
@@ -827,11 +827,11 @@ export default function Settings({
                   step="0.01"
                   value={localSoundVolume}
                   onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                  className="w-full h-2 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-green-500"
+                  className="w-full h-2 bg-surface-700 rounded-lg appearance-none cursor-pointer accent-accent-500"
                   style={{
-                    background: `linear-gradient(to right, #10b981 0%, #10b981 ${
+                    background: `linear-gradient(to right, rgb(var(--accent-500)) 0%, rgb(var(--accent-500)) ${
                       localSoundVolume * 100
-                    }%, #404040 ${localSoundVolume * 100}%, #404040 100%)`,
+                    }%, rgb(var(--surface-700)) ${localSoundVolume * 100}%, rgb(var(--surface-700)) 100%)`,
                   }}
                 />
               </div>
@@ -846,7 +846,7 @@ export default function Settings({
                 >
                   {t("Enable Tooltips")}
                 </label>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   {t("Show item price tooltips when hovering over items in-game")}
                 </p>
               </div>
@@ -854,7 +854,7 @@ export default function Settings({
                 id="tooltips-toggle"
                 onClick={() => handleTooltipsToggle(!localEnableTooltips)}
                 className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                  localEnableTooltips ? "bg-green-500" : "bg-stone-600"
+                  localEnableTooltips ? "bg-accent-500" : "bg-surface-600"
                 }`}
                 role="switch"
                 aria-checked={localEnableTooltips}
@@ -876,7 +876,7 @@ export default function Settings({
                 >
                   {t("Frameless Mode")}
                 </label>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   {t("Hide the window frame and title bar")}
                 </p>
               </div>
@@ -884,7 +884,7 @@ export default function Settings({
                 id="frameless-toggle"
                 onClick={() => handleFramelessToggle(!localIsFrameless)}
                 className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                  localIsFrameless ? "bg-green-500" : "bg-stone-600"
+                  localIsFrameless ? "bg-accent-500" : "bg-surface-600"
                 }`}
                 role="switch"
                 aria-checked={localIsFrameless}
@@ -906,7 +906,7 @@ export default function Settings({
                 >
                   {t("Always On Top")}
                 </label>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   {t("Keep the application window above all other windows. Toggle off and on to force refresh.")}
                 </p>
               </div>
@@ -914,7 +914,7 @@ export default function Settings({
                 id="alwaysontop-toggle"
                 onClick={() => handleAlwaysOnTopToggle(!localEnableAlwaysOnTop)}
                 className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                  localEnableAlwaysOnTop ? "bg-green-500" : "bg-stone-600"
+                  localEnableAlwaysOnTop ? "bg-accent-500" : "bg-surface-600"
                 }`}
                 role="switch"
                 aria-checked={localEnableAlwaysOnTop}
@@ -936,7 +936,7 @@ export default function Settings({
                 >
                   {t("Tarkov Market API Key")}
                 </label>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   {t("Enter your Tarkov Market API key (optional)")}
                 </p>
               </div>
@@ -947,15 +947,15 @@ export default function Settings({
                   value={localTarkovMarketApiKey}
                   onChange={(e) => setLocalTarkovMarketApiKey(e.target.value)}
                   placeholder={t("Enter API key...")}
-                  className="flex-1 px-3 w-[105px] py-1 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="flex-1 px-3 w-[105px] py-1 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                 />
                 <button
                   onClick={handleApiKeyValidation}
                   disabled={isValidatingApiKey}
                   className={`px-4 py-1 rounded-md font-medium transition-colors ${
                     isValidatingApiKey
-                      ? "bg-stone-600 text-stone-400 cursor-not-allowed"
-                      : "bg-green-500 hover:bg-green-600 text-white"
+                      ? "bg-surface-600 text-surface-400 cursor-not-allowed"
+                      : "bg-accent-500 hover:bg-accent-600 text-white"
                   }`}
                 >
                   {isValidatingApiKey ? (
@@ -990,14 +990,14 @@ export default function Settings({
                 >
                   TarkovTracker Sync
                 </label>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   Tooltips show whether an item is needed for your current
                   quests or future ones. Create a free API token at{" "}
                   <a
                     href="https://tarkovtracker.org/settings"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-green-500 hover:text-green-600"
+                    className="text-accent-500 hover:text-accent-600"
                   >
                     tarkovtracker.org/settings
                   </a>{" "}
@@ -1011,15 +1011,15 @@ export default function Settings({
                   value={localTarkovTrackerApiToken}
                   onChange={(e) => setLocalTarkovTrackerApiToken(e.target.value)}
                   placeholder="Paste TarkovTracker token..."
-                  className="flex-1 px-3 w-[105px] py-1 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="flex-1 px-3 w-[105px] py-1 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                 />
                 <button
                   onClick={handleTrackerTokenConnect}
                   disabled={isValidatingTrackerToken}
                   className={`px-4 py-1 rounded-md font-medium transition-colors ${
                     isValidatingTrackerToken
-                      ? "bg-stone-600 text-stone-400 cursor-not-allowed"
-                      : "bg-green-500 hover:bg-green-600 text-white"
+                      ? "bg-surface-600 text-surface-400 cursor-not-allowed"
+                      : "bg-accent-500 hover:bg-accent-600 text-white"
                   }`}
                 >
                   {isValidatingTrackerToken ? (
@@ -1031,7 +1031,7 @@ export default function Settings({
                   disabled={isValidatingTrackerToken}
                   className={`px-4 py-1 rounded-md font-medium transition-colors ${
                     isValidatingTrackerToken
-                      ? "bg-stone-600 text-stone-400 cursor-not-allowed"
+                      ? "bg-surface-600 text-surface-400 cursor-not-allowed"
                       : "bg-red-500 hover:bg-red-600 text-white"
                   }`}
                 >
@@ -1055,7 +1055,7 @@ export default function Settings({
                 <label htmlFor="sync-to-tracker-toggle" className="text-sm font-medium cursor-pointer">
                   Push Progress to TarkovTracker
                 </label>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   Hand-ins from the game's logs and progress read off the Tasks screen are sent to
                   your tracker (needs a token with the WP permission). Only new progress is ever sent.
                 </p>
@@ -1068,7 +1068,7 @@ export default function Settings({
                   void saveQuestPanelConfig({ syncToTracker: next });
                 }}
                 className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                  syncToTracker ? "bg-green-500" : "bg-stone-600"
+                  syncToTracker ? "bg-accent-500" : "bg-surface-600"
                 }`}
                 role="switch"
                 aria-checked={syncToTracker}
@@ -1087,14 +1087,14 @@ export default function Settings({
             <div className="flex items-center justify-between gap-3">
               <div>
                 <span className="text-sm font-medium">{t("Game Mode")}</span>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   {t("Which flea market to price from: regular PvP, the seasonal PvP wipe, or PvE (tarkov.dev data only)")}
                 </p>
               </div>
               <div
                 role="radiogroup"
                 aria-label={t("Game Mode")}
-                className="inline-flex shrink-0 rounded-md overflow-hidden border border-stone-600"
+                className="inline-flex shrink-0 rounded-md overflow-hidden border border-surface-600"
               >
                 {(Object.keys(GAME_MODE_LABELS) as GameMode[]).map((mode) => (
                   <button
@@ -1104,8 +1104,8 @@ export default function Settings({
                     onClick={() => handleGameModeChange(mode)}
                     className={`px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                       localGameMode === mode
-                        ? "bg-green-500 text-white"
-                        : "bg-stone-700 text-stone-300 hover:bg-stone-600"
+                        ? "bg-accent-500 text-white"
+                        : "bg-surface-700 text-surface-300 hover:bg-surface-600"
                     }`}
                   >
                     {t(GAME_MODE_LABELS[mode])}
@@ -1125,7 +1125,7 @@ export default function Settings({
                   >
                     Quest Panel
                   </label>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-surface-400">
                     Press the hotkey in raid to slide in your active quests for the current map (needs TarkovTracker)
                   </p>
                 </div>
@@ -1133,7 +1133,7 @@ export default function Settings({
                   id="questpanel-toggle"
                   onClick={() => handleQuestPanelToggle(!localEnableQuestPanel)}
                   className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableQuestPanel ? "bg-green-500" : "bg-stone-600"
+                    localEnableQuestPanel ? "bg-accent-500" : "bg-surface-600"
                   }`}
                   role="switch"
                   aria-checked={localEnableQuestPanel}
@@ -1146,7 +1146,7 @@ export default function Settings({
                 </button>
               </div>
               <div className="flex gap-2 items-center">
-                <label htmlFor="questpanel-hotkey" className="text-xs text-stone-400 w-24 shrink-0">
+                <label htmlFor="questpanel-hotkey" className="text-xs text-surface-400 w-24 shrink-0">
                   Hotkey
                 </label>
                 <input
@@ -1157,12 +1157,12 @@ export default function Settings({
                   onBlur={commitQuestPanelHotkey}
                   onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
                   placeholder="'"
-                  className="w-24 px-3 py-1 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="w-24 px-3 py-1 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                 />
-                <span className="text-xs text-stone-500">e.g. ' or # or F8</span>
+                <span className="text-xs text-surface-500">e.g. ' or # or F8</span>
               </div>
               <div className="flex gap-2 items-center">
-                <label htmlFor="questscan-hotkey" className="text-xs text-stone-400 w-24 shrink-0">
+                <label htmlFor="questscan-hotkey" className="text-xs text-surface-400 w-24 shrink-0">
                   Scan hotkey
                 </label>
                 <input
@@ -1173,12 +1173,12 @@ export default function Settings({
                   onBlur={commitQuestScanHotkey}
                   onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
                   placeholder="]"
-                  className="w-24 px-3 py-1 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="w-24 px-3 py-1 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                 />
-                <span className="text-xs text-stone-500">press it on the game's Tasks screen to read progress</span>
+                <span className="text-xs text-surface-500">press it on the game's Tasks screen to read progress</span>
               </div>
               <div className="flex gap-2 items-center">
-                <label htmlFor="map-hotkey" className="text-xs text-stone-400 w-24 shrink-0">
+                <label htmlFor="map-hotkey" className="text-xs text-surface-400 w-24 shrink-0">
                   Map hotkey
                 </label>
                 <input
@@ -1189,12 +1189,12 @@ export default function Settings({
                   onBlur={commitMapHotkey}
                   onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
                   placeholder="["
-                  className="w-24 px-3 py-1 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="w-24 px-3 py-1 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                 />
-                <span className="text-xs text-stone-500">show / hide the map window (also the Map button on the panel)</span>
+                <span className="text-xs text-surface-500">show / hide the map window (also the Map button on the panel)</span>
               </div>
               <div className="flex gap-2 items-center">
-                <label htmlFor="eft-logs-path" className="text-xs text-stone-400 w-24 shrink-0">
+                <label htmlFor="eft-logs-path" className="text-xs text-surface-400 w-24 shrink-0">
                   EFT logs folder
                 </label>
                 <input
@@ -1205,7 +1205,7 @@ export default function Settings({
                   onBlur={commitEftLogsPath}
                   onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
                   placeholder="C:\\Battlestate Games\\Escape from Tarkov\\Logs"
-                  className="flex-1 px-3 py-1 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="flex-1 px-3 py-1 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                 />
               </div>
             </div>
@@ -1221,7 +1221,7 @@ export default function Settings({
                 >
                   {t("Show Price Per Slot")}
                 </label>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-surface-400">
                   {t("Tooltips always show what the whole item sells for; this adds the value per inventory slot for items bigger than 1x1")}
                 </p>
               </div>
@@ -1229,7 +1229,7 @@ export default function Settings({
                 id="show-per-slot-price-toggle"
                 onClick={() => handleShowPerSlotPriceToggle(!localShowPerSlotPrice)}
                 className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                  localShowPerSlotPrice ? "bg-green-500" : "bg-stone-600"
+                  localShowPerSlotPrice ? "bg-accent-500" : "bg-surface-600"
                 }`}
                 role="switch"
                 aria-checked={localShowPerSlotPrice}
@@ -1251,11 +1251,11 @@ export default function Settings({
                 >
                   {t("Search Sensitivity")}
                 </label>
-                <span className="text-sm text-stone-400">
+                <span className="text-sm text-surface-400">
                   {localLowestAcceptableScore}
                 </span>
               </div>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-surface-400">
                 {t("Lower = more results (potentially wrong), Higher = more accurate results (fewer matches)")}
               </p>
               <input
@@ -1266,11 +1266,11 @@ export default function Settings({
                 step="1"
                 value={localLowestAcceptableScore}
                 onChange={(e) => handleLowestAcceptableScoreChange(parseInt(e.target.value))}
-                className="w-full h-2 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-green-500"
+                className="w-full h-2 bg-surface-700 rounded-lg appearance-none cursor-pointer accent-accent-500"
                 style={{
-                  background: `linear-gradient(to right, #10b981 0%, #10b981 ${
+                  background: `linear-gradient(to right, rgb(var(--accent-500)) 0%, rgb(var(--accent-500)) ${
                     localLowestAcceptableScore / 2
-                  }%, #404040 ${localLowestAcceptableScore / 2}%, #404040 100%)`,
+                  }%, rgb(var(--surface-700)) ${localLowestAcceptableScore / 2}%, rgb(var(--surface-700)) 100%)`,
                 }}
               />
             </div>
@@ -1280,12 +1280,12 @@ export default function Settings({
               <label className="text-sm font-medium">
                 {t("Border Color Override")}
               </label>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-surface-400">
                 {t("Override the default border color used for scanning (RGB values 0-255,")} <span className="font-bold">{t("requires restart")}</span>)
               </p>
               <div className="flex gap-2 items-center">
                 <div className="flex-1">
-                  <label htmlFor="border-red" className="block text-sm text-stone-300">
+                  <label htmlFor="border-red" className="block text-sm text-surface-300">
                     {t("Red")}
                   </label>
                   <input
@@ -1295,11 +1295,11 @@ export default function Settings({
                     max="255"
                     value={localBorderColorRed}
                     onChange={(e) => handleBorderColorRedChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full px-3 py-2 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                   />
                 </div>
                 <div className="flex-1">
-                  <label htmlFor="border-green" className="block text-sm text-stone-300">
+                  <label htmlFor="border-green" className="block text-sm text-surface-300">
                     {t("Green")}
                   </label>
                   <input
@@ -1309,11 +1309,11 @@ export default function Settings({
                     max="255"
                     value={localBorderColorGreen}
                     onChange={(e) => handleBorderColorGreenChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full px-3 py-2 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                   />
                 </div>
                 <div className="flex-1">
-                <label htmlFor="border-blue" className="block text-sm text-stone-300">
+                <label htmlFor="border-blue" className="block text-sm text-surface-300">
                     {t("Blue")}
                   </label>
                   <input
@@ -1323,7 +1323,7 @@ export default function Settings({
                     max="255"
                     value={localBorderColorBlue}
                     onChange={(e) => handleBorderColorBlueChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-stone-700 border border-stone-600 rounded-md text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full px-3 py-2 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                   />
                 </div>
               </div>
@@ -1340,7 +1340,7 @@ export default function Settings({
                   >
                     {t("Main Window Toggle (F1)")}
                   </label>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-surface-400">
                     {t("Toggle main window visibility")}
                   </p>
                 </div>
@@ -1348,7 +1348,7 @@ export default function Settings({
                   id="mainwindow-toggle"
                   onClick={() => handleMainWindowToggle(!localEnableMainWindowToggle)}
                   className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableMainWindowToggle ? "bg-green-500" : "bg-stone-600"
+                    localEnableMainWindowToggle ? "bg-accent-500" : "bg-surface-600"
                   }`}
                   role="switch"
                   aria-checked={localEnableMainWindowToggle}
@@ -1370,7 +1370,7 @@ export default function Settings({
                   >
                     {t("Delete Lowest Item (F2)")}
                   </label>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-surface-400">
                     {t("Delete the lowest value item from the list")}
                   </p>
                 </div>
@@ -1378,7 +1378,7 @@ export default function Settings({
                   id="deletelowest-toggle"
                   onClick={() => handleDeleteLowestItemToggle(!localEnableDeleteLowestItem)}
                   className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableDeleteLowestItem ? "bg-green-500" : "bg-stone-600"
+                    localEnableDeleteLowestItem ? "bg-accent-500" : "bg-surface-600"
                   }`}
                   role="switch"
                   aria-checked={localEnableDeleteLowestItem}
@@ -1400,7 +1400,7 @@ export default function Settings({
                   >
                     {t("Delete Last Item (F3)")}
                   </label>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-surface-400">
                     {t("Delete the most recently scanned item")}
                   </p>
                 </div>
@@ -1408,7 +1408,7 @@ export default function Settings({
                   id="deletelast-toggle"
                   onClick={() => handleDeleteLastItemToggle(!localEnableDeleteLastItem)}
                   className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableDeleteLastItem ? "bg-green-500" : "bg-stone-600"
+                    localEnableDeleteLastItem ? "bg-accent-500" : "bg-surface-600"
                   }`}
                   role="switch"
                   aria-checked={localEnableDeleteLastItem}
@@ -1430,7 +1430,7 @@ export default function Settings({
                   >
                     {t("Increment Last Item (F4)")}
                   </label>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-surface-400">
                     {t("Add +1 to the most recently scanned item count")}
                   </p>
                 </div>
@@ -1438,7 +1438,7 @@ export default function Settings({
                   id="incrementlast-toggle"
                   onClick={() => handleIncrementLastItemToggle(!localEnableIncrementLastItem)}
                   className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableIncrementLastItem ? "bg-green-500" : "bg-stone-600"
+                    localEnableIncrementLastItem ? "bg-accent-500" : "bg-surface-600"
                   }`}
                   role="switch"
                   aria-checked={localEnableIncrementLastItem}
@@ -1460,7 +1460,7 @@ export default function Settings({
                   >
                     {t("Screen Calibration (F6)")}
                   </label>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-surface-400">
                     {t("Start the scanning calibration process")}
                   </p>
                 </div>
@@ -1468,7 +1468,7 @@ export default function Settings({
                   id="screencalibration-toggle"
                   onClick={() => handleScreenCalibrationToggle(!localEnableScreenCalibration)}
                   className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                    localEnableScreenCalibration ? "bg-green-500" : "bg-stone-600"
+                    localEnableScreenCalibration ? "bg-accent-500" : "bg-surface-600"
                   }`}
                   role="switch"
                   aria-checked={localEnableScreenCalibration}

@@ -3,22 +3,22 @@ Target amd64-unicode
 RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
-!define PRODUCT "ORBB ToolTip RU"
-!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\ORBBToolTipRU"
+!define PRODUCT "Tarkov Price Checker"
+!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\TarkovPriceChecker"
 Name "${PRODUCT}"
-OutFile "${OUTPUT}/ORBBToolTip-RU-Setup-x64.exe"
-InstallDir "$LOCALAPPDATA\Programs\ORBBToolTip-RU"
+OutFile "${OUTPUT}/TarkovPriceChecker-Setup-x64.exe"
+InstallDir "$LOCALAPPDATA\Programs\TarkovPriceChecker"
 SetCompressor zlib
 VIProductVersion "${FILEVERSION}"
 VIAddVersionKey "ProductName" "${PRODUCT}"
 VIAddVersionKey "FileDescription" "${PRODUCT} Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "ORBB ToolTip contributors"
+VIAddVersionKey "LegalCopyright" "Tarkov Price Checker contributors"
 !define MUI_ICON "../icon.ico"
-!define MUI_WELCOMEPAGE_TEXT "Install the Russian and English overlay for this Windows user. Exit any running copy of ORBB first (right-click its tray icon, then Exit).$\r$\n$\r$\nIf the Microsoft Visual C++ runtime is missing, its installer will open first."
+!define MUI_WELCOMEPAGE_TEXT "Install the Russian and English overlay for this Windows user. Exit any running copy first (right-click its tray icon, then Exit).$\r$\n$\r$\nIf the Microsoft Visual C++ runtime is missing, its installer will open first."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\app\ORBBToolTip.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\app\TarkovPriceChecker.exe"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -44,10 +44,10 @@ Section "Install"
   File /r "${APP}/*"
 !endif
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\${PRODUCT}.lnk" "$INSTDIR\app\ORBBToolTip.exe"
+  CreateShortcut "$SMPROGRAMS\${PRODUCT}.lnk" "$INSTDIR\app\TarkovPriceChecker.exe"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "${PRODUCT}"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINSTALL}" "DisplayIcon" "$INSTDIR\app\ORBBToolTip.exe"
+  WriteRegStr HKCU "${UNINSTALL}" "DisplayIcon" "$INSTDIR\app\TarkovPriceChecker.exe"
   WriteRegStr HKCU "${UNINSTALL}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 

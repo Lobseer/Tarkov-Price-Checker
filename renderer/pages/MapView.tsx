@@ -128,22 +128,22 @@ export function MapView() {
 
   return (
     <div
-      className="relative h-full w-full flex flex-col rounded-lg border border-stone-700 bg-stone-900 text-stone-200 font-['Bender'] tracking-wide overflow-hidden transition-opacity duration-150"
+      className="relative h-full w-full flex flex-col rounded-lg border border-surface-700 bg-surface-900 text-surface-200 font-['Bender'] tracking-wide overflow-hidden transition-opacity duration-150"
       style={{ opacity: visible ? opacity : 0 }}
     >
       {/* TITLE BAR (drag to move) */}
       <div
-        className="shrink-0 h-7 flex items-center gap-2 px-2 cursor-grab active:cursor-grabbing select-none bg-stone-800/80 border-b border-stone-700"
+        className="shrink-0 h-7 flex items-center gap-2 px-2 cursor-grab active:cursor-grabbing select-none bg-surface-800/80 border-b border-surface-700"
         onPointerDown={startDrag("move")}
         onPointerMove={onDragMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
       >
-        <span className="text-[10px] text-stone-500 tracking-[3px]">••••</span>
+        <span className="text-[10px] text-surface-500 tracking-[3px]">••••</span>
         <span className="text-sm font-black text-white">{data?.mapName ?? "Map"}</span>
-        <span className="ml-auto text-[11px] text-stone-500 tabular-nums">{Math.round(zoom * 100)}%</span>
+        <span className="ml-auto text-[11px] text-surface-500 tabular-nums">{Math.round(zoom * 100)}%</span>
         <button
-          className="text-[11px] text-stone-400 hover:text-white px-1"
+          className="text-[11px] text-surface-400 hover:text-white px-1"
           title="Fit to window"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={fitImage}
@@ -151,7 +151,7 @@ export function MapView() {
           fit
         </button>
         <button
-          className="text-sm text-stone-400 hover:text-white px-1 leading-none"
+          className="text-sm text-surface-400 hover:text-white px-1 leading-none"
           title="Close"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => window.electron.closeMap()}
@@ -163,7 +163,7 @@ export function MapView() {
       {/* VIEWPORT */}
       <div
         ref={viewportRef}
-        className="relative flex-1 min-h-0 overflow-hidden cursor-move bg-[#141210]"
+        className="relative flex-1 min-h-0 overflow-hidden cursor-move bg-surface-900"
         onWheel={onWheel}
         onPointerDown={startDrag("pan")}
         onPointerMove={onDragMove}
@@ -188,7 +188,7 @@ export function MapView() {
             }}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-center text-sm text-stone-400 px-6">
+          <div className="absolute inset-0 flex items-center justify-center text-center text-sm text-surface-400 px-6">
             {data?.mapName
               ? `No image for ${data.mapName} yet - add maps/${(data.mapNameId ?? "").toLowerCase()}.png`
               : "Open the quest panel and pick a map"}
@@ -198,7 +198,7 @@ export function MapView() {
 
       {/* RESIZE GRIP */}
       <div
-        className="absolute right-0 bottom-0 w-5 h-5 cursor-nwse-resize flex items-end justify-end p-0.5 text-stone-600 hover:text-stone-300 select-none"
+        className="absolute right-0 bottom-0 w-5 h-5 cursor-nwse-resize flex items-end justify-end p-0.5 text-surface-600 hover:text-surface-300 select-none"
         title="Drag to resize"
         onPointerDown={startDrag("resize")}
         onPointerMove={onDragMove}

@@ -18,6 +18,6 @@ export const LEGACY_TRACKER_HOST = "tarkovtracker.io";
 // The gateway rejects requests whose User-Agent is shorter than 5 characters,
 // and Electron's main-process fetch sends just "node"
 export const TRACKER_USER_AGENT =
-  "orbb-tooltip/1.0 (+https://github.com/Magicard/orbb-tooltip)";
+  "tarkov-price-checker/1.0 (+https://github.com/Lobseer/Tarkov-Price-Checker)";
 
 export const TRACKER_TIMEOUT_MS = 15 * 1000;

@@ -355,7 +355,7 @@ export default function PriceList() {
   if (priceList) {
     const modeLabel = t(GAME_MODE_LABELS[gameMode] ?? "PvP");
     return (
-      <div className="tracking-wide flex flex-col h-full font-['Bender'] text-stone-200">
+      <div className="tracking-wide flex flex-col h-full font-['Bender'] text-surface-200">
         <audio ref={itemScannedAudioRef} id="item-added-sound" src={ScannedSound} />
         <audio ref={itemUppedAudioRef} id="item-upped-sound" src={UppedSound} />
         <audio ref={itemExistsAudioRef} id="item-exists-sound" src={ItemExistsSound} />
@@ -404,7 +404,7 @@ export default function PriceList() {
         {/* HEADER: who / which mode, and the two things you press */}
         <div
           className={classNames(
-            "shrink-0 flex items-center gap-2 rounded border border-stone-700 bg-stone-800/70 px-2.5 py-1.5 mb-2",
+            "shrink-0 flex items-center gap-2 rounded border border-surface-700 bg-surface-800/70 px-2.5 py-1.5 mb-2",
             // Drag areas ignore stacking: under Settings this would take the
             // clicks meant for its buttons, so its own title row drags instead
             isFrameless && !showSettings && "draggable"
@@ -413,12 +413,12 @@ export default function PriceList() {
           <img src={Logo} alt="" className="w-5 h-5 rounded-sm" draggable={false} />
           <div className="min-w-0 flex-1 leading-tight">
             <div className="text-[15px] font-black text-white truncate">
-              {profile.displayName ?? "ORBB ToolTip"}
+              {profile.displayName ?? "Tarkov Price Checker"}
               {profile.playerLevel !== null && (
-                <span className="ml-1.5 text-[11px] font-bold text-stone-400">{t("LVL {n}", profile.playerLevel)}</span>
+                <span className="ml-1.5 text-[11px] font-bold text-surface-400">{t("LVL {n}", profile.playerLevel)}</span>
               )}
             </div>
-            <div className="text-[10px] uppercase tracking-widest text-stone-500">
+            <div className="text-[10px] uppercase tracking-widest text-surface-500">
               {modeLabel}
               {profile.pmcFaction ? ` · ${profile.pmcFaction}` : ""}
             </div>
@@ -442,16 +442,16 @@ export default function PriceList() {
         </div>
 
         {/* SEARCH LOG */}
-        <div className="text-[11px] uppercase tracking-widest text-stone-400 font-bold px-1 mb-1 flex items-baseline">
+        <div className="text-[11px] uppercase tracking-widest text-surface-400 font-bold px-1 mb-1 flex items-baseline">
           {t("Search log")}
-          {searchLog.length > 0 && <span className="ml-1.5 text-stone-600">{searchLog.length}</span>}
-          <span className="ml-auto text-[10px] normal-case tracking-normal font-normal text-stone-600">
+          {searchLog.length > 0 && <span className="ml-1.5 text-surface-600">{searchLog.length}</span>}
+          <span className="ml-auto text-[10px] normal-case tracking-normal font-normal text-surface-600">
             {t("click a row to remove it")}
           </span>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5 [scrollbar-width:thin] [scrollbar-color:#57534e_transparent]">
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5 [scrollbar-width:thin] [scrollbar-color:rgb(var(--surface-600))_transparent]">
           {searchLog.length === 0 && (
-            <div className="text-sm text-stone-500 px-1 py-2">
+            <div className="text-sm text-surface-500 px-1 py-2">
               {t("Hover an item in the game with the tooltip open and it lands here.")}
             </div>
           )}
@@ -491,7 +491,7 @@ function HeaderButton({
       onClick={onClick}
       title={title}
       aria-label={title}
-      className="shrink-0 w-8 h-8 flex items-center justify-center rounded text-stone-300 hover:text-white bg-stone-700/60 hover:bg-stone-600/80 transition-colors"
+      className="shrink-0 w-8 h-8 flex items-center justify-center rounded text-surface-300 hover:text-white bg-surface-700/60 hover:bg-surface-600/80 transition-colors"
     >
       {children}
     </button>
@@ -501,8 +501,8 @@ function HeaderButton({
 function TotalBox({ label, value }: { label: string; value: number }) {
   const { lang } = useLanguage();
   return (
-    <div className="rounded border border-stone-700 bg-stone-800/70 px-2.5 py-1.5">
-      <div className="text-[10px] uppercase tracking-widest text-stone-400 font-bold">{label}</div>
+    <div className="rounded border border-surface-700 bg-surface-800/70 px-2.5 py-1.5">
+      <div className="text-[10px] uppercase tracking-widest text-surface-400 font-bold">{label}</div>
       <div className="flex items-baseline gap-0.5 text-white">
         <span className="font-['Nunito'] text-sm font-black">₽</span>
         <span className="text-xl font-black tracking-wider tabular-nums">
@@ -530,8 +530,8 @@ function SearchLogRow({
   return (
     <div
       className={classNames(
-        "rounded bg-stone-800/70 px-2.5 py-1.5 cursor-pointer hover:bg-stone-700/70 select-none",
-        item.mostRecentlyAddedItem && "ring-1 ring-green-500/60"
+        "rounded bg-surface-800/70 px-2.5 py-1.5 cursor-pointer hover:bg-surface-700/70 select-none",
+        item.mostRecentlyAddedItem && "ring-1 ring-accent-500/60"
       )}
       onClick={remove}
       title={
@@ -543,22 +543,22 @@ function SearchLogRow({
         <span
           className={classNames(
             "text-[15px] font-black truncate",
-            item.mostRecentlyAddedItem ? "text-green-400" : lowest ? "text-red-400" : "text-white"
+            item.mostRecentlyAddedItem ? "text-accent-400" : lowest ? "text-red-400" : "text-white"
           )}
         >
           {itemShortName(lang, item)}
         </span>
-        {count > 1 && <span className="text-[11px] text-stone-400 shrink-0">x{count}</span>}
+        {count > 1 && <span className="text-[11px] text-surface-400 shrink-0">x{count}</span>}
         {showPerSlot && item.slots > 1 && (
-          <span className="ml-auto text-[11px] text-stone-500 shrink-0">
+          <span className="ml-auto text-[11px] text-surface-500 shrink-0">
             <span className="font-['Nunito']">₽</span>
             {formatNumber(lang, getItemsPricePerSlot(item as ClientItem))}{t("/slot")}
           </span>
         )}
       </div>
       <div className="flex items-baseline gap-3 text-[12px] whitespace-nowrap">
-        <span className={item.availableOnFleaMarket ? "text-stone-200" : "text-stone-500"}>
-          <span className="text-stone-500 mr-1">{t("Market")}</span>
+        <span className={item.availableOnFleaMarket ? "text-surface-200" : "text-surface-500"}>
+          <span className="text-surface-500 mr-1">{t("Market")}</span>
           {item.availableOnFleaMarket ? (
             <>
               {item.prices.stale && `${t("Old quote")} · `}
@@ -569,8 +569,8 @@ function SearchLogRow({
             t("n/a")
           )}
         </span>
-        <span className="text-stone-200">
-          <span className="text-stone-500 mr-1">{traderName(lang, item.prices?.trader) || t("Trader")}</span>
+        <span className="text-surface-200">
+          <span className="text-surface-500 mr-1">{traderName(lang, item.prices?.trader) || t("Trader")}</span>
           <span className="font-['Nunito']">₽</span>
           {formatNumber(lang, trader * count)}
         </span>

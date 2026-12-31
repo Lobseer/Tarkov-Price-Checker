@@ -17,7 +17,7 @@ export default class AppTray {
     });
     try {
       this.tray = new Tray(iconPath);
-      this.tray.setToolTip("ORBB ToolTip");
+      this.tray.setToolTip("Tarkov Price Checker");
       this.tray.on("click", () => this.showWindow());
       this.setLanguage(lang);
     } catch (error) {
@@ -29,7 +29,7 @@ export default class AppTray {
   setLanguage(lang: Language): void {
     this.tray?.setContextMenu(
       Menu.buildFromTemplate([
-        { label: translate(lang, "Open ORBB ToolTip"), click: () => this.showWindow() },
+        { label: translate(lang, "Open Tarkov Price Checker"), click: () => this.showWindow() },
         { label: translate(lang, "Settings"), click: () => this.openSettings() },
         { type: "separator" },
         { label: translate(lang, "Exit"), click: () => app.quit() },

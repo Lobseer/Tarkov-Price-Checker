@@ -2,12 +2,12 @@
 // electron.exe as Win.Packed.Mikey-9859688-0, a false positive that our copy of
 // it inherits. Accept only that, and only once our copy is shown to be the
 // official program with nothing but its resources (icon, name) changed.
-// Usage: check-scan.mjs <log> <ORBBToolTip.exe> <official electron.exe>
+// Usage: check-scan.mjs <log> <TarkovPriceChecker.exe> <official electron.exe>
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const [log, ours, official] = process.argv.slice(2);
-const expected = /[\\/](ORBBToolTip|ORBBToolTip-RU-Setup-x64)\.exe: Win\.Packed\.Mikey-9859688-0 FOUND$/;
+const expected = /[\\/](TarkovPriceChecker|TarkovPriceChecker-Setup-x64)\.exe: Win\.Packed\.Mikey-9859688-0 FOUND$/;
 
 const lines = readFileSync(log, "utf8").split(/\r?\n/);
 if (!lines.some(line => /^Scanned files: [1-9]/.test(line))) throw Error("The scan did not complete");

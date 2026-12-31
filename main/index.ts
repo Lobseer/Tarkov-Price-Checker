@@ -444,7 +444,7 @@ try {
       const file =
         files.find((f) => mapFileKey(f.replace(/\.[^.]+$/, "")) === mapFileKey(mapNameId)) ??
         files.find((f) => wanted.has(mapFileKey(f.replace(/\.[^.]+$/, ""))));
-      return file ? `orbbmap://map/${encodeURIComponent(file)}` : null;
+      return file ? `tpcmap://map/${encodeURIComponent(file)}` : null;
     } catch {
       return null;
     }
@@ -456,7 +456,7 @@ try {
   // both the dev server (http) and packaged (file) renderers can load them
   protocol.registerSchemesAsPrivileged([
     {
-      scheme: "orbbmap",
+      scheme: "tpcmap",
       privileges: { standard: true, secure: true, supportFetchAPI: true },
     },
   ]);
@@ -483,14 +483,14 @@ try {
         responseHeaders: {
           ...details.responseHeaders,
           "Content-Security-Policy": [
-            "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src *; img-src * data: blob: orbbmap:; style-src * 'unsafe-inline'; font-src * data:; media-src *; object-src *;",
+            "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src *; img-src * data: blob: tpcmap:; style-src * 'unsafe-inline'; font-src * data:; media-src *; object-src *;",
           ],
         },
       });
     });
 
-    // orbbmap://map/<file> -> <maps folder>/<file>
-    protocol.handle("orbbmap", (request) => {
+    // tpcmap://map/<file> -> <maps folder>/<file>
+    protocol.handle("tpcmap", (request) => {
       const name = decodeURIComponent(new URL(request.url).pathname).replace(
         /^\/+/,
         ""

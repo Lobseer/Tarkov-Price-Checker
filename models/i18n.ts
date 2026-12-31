@@ -51,7 +51,7 @@ const RU = {
   "n/a": "нет",
 
   // Tray menu
-  "Open ORBB ToolTip": "Открыть ORBB ToolTip",
+  "Open Tarkov Price Checker": "Открыть Tarkov Price Checker",
   Exit: "Выход",
 
   // Settings

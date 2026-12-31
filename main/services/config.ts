@@ -1,5 +1,6 @@
 import { app } from "electron";
 import fs from "fs";
+import path from "path";
 import { UserConfig } from "../../models/UserConfig";
 
 export function getUserConfigData(): UserConfig {
@@ -31,6 +32,13 @@ function userConfigFileDoesNotExist(userDataPath: string): boolean {
 }
 
 function createUserConfigFile(userDataPath: string): void {
+  // The app used to be ORBB ToolTip and kept its settings under that name
+  const previous = path.join(app.getPath("appData"), "tarkov-price-tooltip", "user-config.json");
+  if (fs.existsSync(previous)) {
+    fs.copyFileSync(previous, `${userDataPath}/user-config.json`);
+    return;
+  }
+
   const newUserConfig: UserConfig = {
     language: "ru",
     mainWindow: {

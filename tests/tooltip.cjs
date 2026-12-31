@@ -183,7 +183,7 @@ test("closing or minimizing hides to the tray, Exit quits, and without a tray cl
   menu.find(item => item.label === "Настройки").click();
   assert.deepEqual(calls.splice(0), ["restore", "show", "focus", "open-settings"]);
   tray.setLanguage("en");
-  assert.deepEqual(menu.map(item => item.label), ["Open ORBB ToolTip", "Settings", undefined, "Exit"]);
+  assert.deepEqual(menu.map(item => item.label), ["Open Tarkov Price Checker", "Settings", undefined, "Exit"]);
   assert.equal(quits, 0);
   menu.find(item => item.label === "Exit").click();
   assert.equal(quits, 1);
@@ -191,6 +191,33 @@ test("closing or minimizing hides to the tray, Exit quits, and without a tray cl
   trayFails = true;
   assert.equal(start().close(), false);
   assert.equal(quits, 2);
+});
+
+test("settings from ORBB ToolTip carry over once and new users get defaults", (t) => {
+  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tpc-"));
+  const key = require.resolve("electron"), service = require.resolve("../main/services/config");
+  const old = require.cache[key];
+  let userData;
+  require.cache[key] = { exports: { app: { getPath: (name) => name === "appData" ? root : userData } } };
+  delete require.cache[service];
+  t.after(() => {
+    if (old) require.cache[key] = old; else delete require.cache[key];
+    delete require.cache[service];
+    fs.rmSync(root, { recursive: true });
+  });
+  const { getUserConfigData, setUserConfigData } = require(service);
+  const start = (name) => { userData = path.join(root, name); fs.mkdirSync(userData, { recursive: true }); return getUserConfigData(); };
+  assert.equal(start("first use").enableTooltips, false);
+  const previous = path.join(root, "tarkov-price-tooltip");
+  fs.mkdirSync(previous);
+  const saved = JSON.stringify({ gameMode: "pvp-season", enableTooltips: true, language: "en" });
+  fs.writeFileSync(path.join(previous, "user-config.json"), saved);
+  const config = start("Tarkov Price Checker");
+  assert.deepEqual(config, JSON.parse(saved));
+  setUserConfigData({ ...config, gameMode: "pve" });
+  assert.equal(start("Tarkov Price Checker").gameMode, "pve");
+  assert.equal(fs.readFileSync(path.join(previous, "user-config.json"), "utf8"), saved);
 });
 
 test("language setting, placeholders and number grouping", () => {

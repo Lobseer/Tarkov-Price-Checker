@@ -2,9 +2,9 @@
 # Linux x64 build host. Stage native helpers away from the tracked English binaries.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/orbb.XXXXXX")
-export ORBB_OCR_DIR="$work/ocr"
-mkdir "$ORBB_OCR_DIR" "$work/llvm" "$work/nsis"
+work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/tpc.XXXXXX")
+export TPC_OCR_DIR="$work/ocr"
+mkdir "$TPC_OCR_DIR" "$work/llvm" "$work/nsis"
 fetch() {
   curl --fail --silent --show-error --location --retry 3 "$1" -o "$work/$2"
   echo "$3  $work/$2" | sha256sum --check
@@ -35,11 +35,11 @@ done
 for name in ocr_cpp configure_screen; do
   x86_64-w64-mingw32-clang++ -std=c++20 -O2 -static -DNDEBUG -DTESS_IMPORTS -D_WIN32_WINNT=0x0A00 \
     -I"$headers" -I"$work" -Ilib/ocr_cpp/packages/nlohmann.json.3.12.0/build/native/include \
-    "lib/$name/$name.cpp" -o "$ORBB_OCR_DIR/$name.exe" "$work/tesseract55.lib" \
+    "lib/$name/$name.cpp" -o "$TPC_OCR_DIR/$name.exe" "$work/tesseract55.lib" \
     "$work/leptonica-1.87.0.lib" -lgdi32 -lshcore -luser32
 done
 cp lib/ocr/{*.dll,eng.traineddata,rus.traineddata,scanningConfig.json} \
-  THIRD_PARTY_NOTICES.md "$work/tesseract-5.5.0/LICENSE" "$ORBB_OCR_DIR/"
+  THIRD_PARTY_NOTICES.md "$work/tesseract-5.5.0/LICENSE" "$TPC_OCR_DIR/"
 
 # The Debian NSIS build includes the amd64-unicode installer target.
 mirror=https://deb.debian.org/debian/pool/main/n/nsis
@@ -52,4 +52,4 @@ export NSISDIR="$work/nsis/usr/share/nsis"
 fetch https://download.visualstudio.microsoft.com/download/pr/ced55bd0-7b56-4221-832d-ba87f2f40e8c/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe VC_redist.x64.exe cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b
 
 npm run package -- --platform=win32 --arch=x64
-node scripts/windows-setup.mjs out/ORBBToolTip-win32-x64 "$work/VC_redist.x64.exe"
+node scripts/windows-setup.mjs out/TarkovPriceChecker-win32-x64 "$work/VC_redist.x64.exe"

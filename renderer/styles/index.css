@@ -54,6 +54,24 @@
   unicode-range: U+0-9F, U+A1-FFFF;
 }
 
+/* Surface: backgrounds, borders and text. Accent: switches, buttons, links and
+   the latest item. The window color in main/services/windows.ts is surface-900 */
+:root {
+  --surface-50: 239 242 245;
+  --surface-100: 224 229 235;
+  --surface-200: 203 210 219;
+  --surface-300: 173 183 196;
+  --surface-400: 135 148 166;
+  --surface-500: 101 115 135;
+  --surface-600: 70 82 99;
+  --surface-700: 44 54 68;
+  --surface-800: 28 35 46;
+  --surface-900: 18 23 31;
+  --accent-400: 127 163 207;
+  --accent-500: 65 105 156;
+  --accent-600: 53 87 129;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -67,24 +85,24 @@
 }
 
 /* Slim opacity slider in the quest panel */
-.orbb-slider {
+.panel-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 3px;
   border-radius: 9999px;
-  background: rgba(120, 113, 108, 0.8);
+  background: rgb(var(--surface-500) / 0.8);
   outline: none;
 }
-.orbb-slider::-webkit-slider-thumb {
+.panel-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 9px;
   height: 9px;
   border-radius: 9999px;
-  background: #a8a29e;
+  background: rgb(var(--surface-300));
   border: 0;
   cursor: pointer;
 }
-.orbb-slider:hover::-webkit-slider-thumb {
-  background: #e7e5e4;
+.panel-slider:hover::-webkit-slider-thumb {
+  background: rgb(var(--surface-100));
 }

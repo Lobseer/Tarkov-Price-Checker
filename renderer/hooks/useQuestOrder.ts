@@ -7,7 +7,7 @@ import type { QuestPanelQuest } from "../../models/TaskData";
 // release handlers live on the window, so a drag survives the pointer
 // leaving the card.
 
-const ORDER_KEY = "orbb.questPanel.order";
+const ORDER_KEY = "tpc.questPanel.order";
 const QUEST_ATTR = "[data-quest-id]";
 // How far the pointer must travel before a press counts as a drag rather
 // than a click

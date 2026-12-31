@@ -30,7 +30,9 @@ export async function openMainWindow(): Promise<BrowserWindow> {
     frame: !userConfig.isFrameless,
     autoHideMenuBar: true,
     transparent: userConfig.isFrameless,
-    title: "ORBB ToolTip",
+    // surface-900: shows through the page and before it has loaded
+    backgroundColor: userConfig.isFrameless ? "#00000000" : "#12171f",
+    title: "Tarkov Price Checker",
     icon: appIconPath(),
   };
 
