@@ -123,7 +123,7 @@ jobs:
           - **TarkovPriceChecker-Portable-x64.zip**: extract the whole folder and run `TarkovPriceChecker.exe`. Needs the [Microsoft Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe), which most PCs already have.
           - **TarkovPriceChecker-Setup-x64.exe**: installs for the current user and adds the runtime if it is missing.
 
-          These builds are unsigned, so Windows may warn before running them. Compare the file with its `.sha256` if in doubt.
+          These builds are unsigned, so Windows may warn before running them. GitHub shows the SHA-256 of each file next to it below.
           EOF
           if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null); then
             [ "$draft" = true ] || { echo "::error::$GITHUB_REF_NAME is already published; use a new tag"; exit 1; }
@@ -131,4 +131,5 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
               --title "Tarkov Price Checker $GITHUB_REF_NAME" --notes-file notes.md
           fi
-          gh release upload "$GITHUB_REF_NAME" TarkovPriceChecker-* --clobber
+          # The .sha256 files were for the check above; GitHub shows its own
+          gh release upload "$GITHUB_REF_NAME" TarkovPriceChecker-*.zip TarkovPriceChecker-*.exe --clobber

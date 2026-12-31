@@ -130,7 +130,7 @@ npm version patch          # 1.6.0 → 1.6.1; use minor for new features
 git push origin main --follow-tags
 ```
 
-GitHub Actions runs the tests, builds the app, scans it with ClamAV and loads both language models on Windows. The zip, the installer and their checksums then appear on a **draft** release. Check it and press **Publish release**. A published release is never overwritten.
+GitHub Actions runs the tests, builds the app, scans it with ClamAV and loads both language models on Windows. The zip and the installer then appear on a **draft** release. Check it and press **Publish release**. A published release is never overwritten.
 
 The process is defined in [windows-release.yml](.github/workflows/windows-release.yml), and the accepted antivirus false positive in [check-scan.mjs](scripts/check-scan.mjs).
 
