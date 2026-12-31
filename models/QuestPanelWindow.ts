@@ -15,8 +15,7 @@ export type QuestScanStatus = {
 };
 import { QuestPanelData } from "./TaskData";
 
-declare const QUEST_PANEL_WINDOW_WEBPACK_ENTRY: string;
-declare const QUEST_PANEL_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
+import { pageUrl, preloadPath } from "../main/services/pages";
 
 const DEFAULT_WIDTH = 400;
 const MIN_WIDTH = 280;
@@ -74,7 +73,7 @@ export default class QuestPanelWindow extends BrowserWindow {
       alwaysOnTop: true,
       show: false,
       webPreferences: {
-        preload: QUEST_PANEL_WINDOW_PRELOAD_WEBPACK_ENTRY,
+        preload: preloadPath("questpanel"),
       },
     });
 
@@ -90,7 +89,7 @@ export default class QuestPanelWindow extends BrowserWindow {
     // Click-through until the cursor poll says otherwise (see ClickThrough)
     this.setIgnoreMouseEvents(true);
     this.setAlwaysOnTop(true, "screen-saver");
-    this.loadURL(QUEST_PANEL_WINDOW_WEBPACK_ENTRY);
+    this.loadURL(pageUrl("questpanel"));
   }
 
   static clamp(value: number, min: number, max: number): number {

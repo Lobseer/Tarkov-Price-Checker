@@ -12,6 +12,9 @@ on:
       - .github/workflows/windows-release.yml
       - scripts/build-windows-ci.sh
       - scripts/windows-setup.*
+      - forge.config.ts
+      - vite.*.config.mts
+      - package-lock.json
   workflow_dispatch:
 
 permissions:
@@ -36,9 +39,7 @@ jobs:
           echo "ORBB_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - name: Test and package the Windows application
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends wine64
-          ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm install --no-save --no-audit --no-fund
+          ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci --no-audit --no-fund
           node -r ts-node/register/transpile-only --test tests/tooltip.cjs
           npx --no-install tsc --noEmit
           bash scripts/build-windows-ci.sh

@@ -102,16 +102,18 @@
 
 ### Запуск и проверка
 
-Нужны Windows и Node.js 22.
+Нужны Windows и Node.js 22.13 или новее. Приложение собирает [Vite](https://vite.dev) через Electron Forge.
 
 ```powershell
-npm install --no-save
+npm ci
 npm start                  # запуск для разработки
 npm run package            # готовая папка в out/ORBBToolTip-win32-x64
 
 node -r ts-node/register/transpile-only --test tests/tooltip.cjs
 npx --no-install tsc --noEmit
 ```
+
+При `npm start` изменения интерфейса видны сразу. Если они не появляются, проверьте, не встраивает ли антивирус или блокировщик рекламы (например, AdGuard) свои скрипты в страницы `localhost`.
 
 После новой сборки калибровку нужно повторить, если вы ею пользовались.
 

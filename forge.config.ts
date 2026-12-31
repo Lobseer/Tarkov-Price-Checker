@@ -4,14 +4,27 @@ import { MakerZIP } from "@electron-forge/maker-zip";
 import { MakerDeb } from "@electron-forge/maker-deb";
 import { MakerRpm } from "@electron-forge/maker-rpm";
 import { AutoUnpackNativesPlugin } from "@electron-forge/plugin-auto-unpack-natives";
-import { WebpackPlugin } from "@electron-forge/plugin-webpack";
+import { VitePlugin } from "@electron-forge/plugin-vite";
 
-import { mainConfig } from "./webpack.main.config";
-import { rendererConfig } from "./webpack.renderer.config";
+// Vite bundles everything except koffi, whose native library has to stay a
+// file. It carries one for every platform; ship only the loader and ours.
+const KOFFI = "/node_modules/koffi";
+const PACKAGED = [
+  "/.vite",
+  "/package.json",
+  `${KOFFI}/package.json`,
+  `${KOFFI}/index.js`,
+  `${KOFFI}/LICENSE.txt`,
+  `${KOFFI}/build/koffi/win32_x64/koffi.node`,
+];
+// Keeps a listed path, what is inside it and the folders leading to it
+const isPackaged = (file: string) =>
+  PACKAGED.some((kept) => file === kept || file.startsWith(`${kept}/`) || kept.startsWith(`${file}/`));
 
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    ignore: (file) => !!file && !isPackaged(file),
     electronZipDir: process.env.ORBB_ELECTRON_ZIP_DIR,
     extraResource: [
       // Both language models ship beside ocr_cpp.exe.
@@ -33,45 +46,17 @@ const config: ForgeConfig = {
   ],
   plugins: [
     new AutoUnpackNativesPlugin({}),
-    new WebpackPlugin({
-      mainConfig,
-      renderer: {
-        config: rendererConfig,
-        entryPoints: [
-          {
-            html: "./renderer/public/index.html",
-            js: "./main/renderer/main.ts",
-            name: "main_window",
-            preload: {
-              js: "./main/preloads/main.ts",
-            },
-          },
-          {
-            html: "./renderer/public/tooltip.html",
-            js: "./main/renderer/tooltip.ts",
-            name: "tooltip_window",
-            preload: {
-              js: "./main/preloads/tooltip.ts",
-            },
-          },
-          {
-            html: "./renderer/public/questpanel.html",
-            js: "./main/renderer/questpanel.ts",
-            name: "quest_panel_window",
-            preload: {
-              js: "./main/preloads/questpanel.ts",
-            },
-          },
-          {
-            html: "./renderer/public/map.html",
-            js: "./main/renderer/map.ts",
-            name: "map_window",
-            preload: {
-              js: "./main/preloads/map.ts",
-            },
-          },
-        ],
-      },
+    new VitePlugin({
+      build: [
+        { entry: "main/index.ts", config: "vite.main.config.mts", target: "main" },
+        ...["main", "tooltip", "questpanel", "map"].map((name) => ({
+          entry: `main/preloads/${name}.ts`,
+          config: "vite.main.config.mts",
+          target: "preload" as const,
+        })),
+      ],
+      // Serves and builds every page in renderer/, not just the main window
+      renderer: [{ name: "main_window", config: "vite.renderer.config.mts" }],
     }),
   ],
 };

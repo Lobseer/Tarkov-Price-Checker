@@ -1,7 +1,8 @@
 import Item from "./models/Item";
 
 export function isDev() {
-  return process.env["WEBPACK_SERVE"] === "true";
+  // Undefined in the tests, which run without the Vite build
+  return typeof MAIN_WINDOW_VITE_DEV_SERVER_URL === "string";
 }
 
 export function numberWithCommas(x: number | null | undefined) {

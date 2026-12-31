@@ -18,17 +18,13 @@
     "declaration": true
   },
   "include": [
-    "src/**/*",
-    "renderer/App.tsx",
-    "main/renderer/main.ts",
-    "main/renderer/tooltip.ts",
+    "renderer/windows/*.tsx",
     "main/preloads/tooltip.ts",
-    "main/renderer/questpanel.ts",
     "main/preloads/questpanel.ts",
-    "main/renderer/map.ts",
     "main/preloads/map.ts",
     "main/preloads/main.ts",
     "main/index.ts",
-    "assets.d.ts"
+    "assets.d.ts",
+    "forge.env.d.ts"
   ]
 }

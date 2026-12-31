@@ -8,16 +8,15 @@ import { UserConfig } from "../../models/UserConfig";
 import path from "path";
 import { app } from "electron";
 import { isDev } from "../../utils";
+import { pageUrl, preloadPath } from "./pages";
 
 export function appIconPath(): string {
   return path.join(isDev() ? app.getAppPath() : process.resourcesPath, "icon.ico");
 }
 
-export async function openMainWindow(
-  webpackEntry: string,
-  preloadEntry: string
-): Promise<BrowserWindow> {
+export async function openMainWindow(): Promise<BrowserWindow> {
   const userConfig: UserConfig = getUserConfigData();
+  const entry = pageUrl("index");
 
   const config: BrowserWindowConstructorOptions = {
     width: userConfig.mainWindow.width,
@@ -26,7 +25,7 @@ export async function openMainWindow(
     y: userConfig.mainWindow.y,
     webPreferences: {
       spellcheck: false,
-      preload: preloadEntry,
+      preload: preloadPath("main"),
     },
     frame: !userConfig.isFrameless,
     autoHideMenuBar: true,
@@ -46,7 +45,7 @@ export async function openMainWindow(
     return { action: "deny" };
   });
   win.webContents.on("will-navigate", (event, url) => {
-    if (!url.startsWith(webpackEntry.split("/main_window")[0])) {
+    if (!url.startsWith(entry)) {
       event.preventDefault();
       if (url.startsWith("https://") || url.startsWith("http://")) {
         shell.openExternal(url);
@@ -81,7 +80,7 @@ export async function openMainWindow(
     });
   });
 
-  win.loadURL(webpackEntry);
+  win.loadURL(entry);
   try {
     await loadedPromise;
     return win;

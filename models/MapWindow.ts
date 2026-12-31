@@ -2,8 +2,7 @@ import { BrowserWindow, screen } from "electron";
 import IpcConstants from "./IpcConstants";
 import ClickThrough from "./ClickThrough";
 
-declare const MAP_WINDOW_WEBPACK_ENTRY: string;
-declare const MAP_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
+import { pageUrl, preloadPath } from "../main/services/pages";
 
 export type MapWindowBounds = { x: number; y: number; width: number; height: number };
 
@@ -53,7 +52,7 @@ export default class MapWindow extends BrowserWindow {
       alwaysOnTop: true,
       show: false,
       webPreferences: {
-        preload: MAP_WINDOW_PRELOAD_WEBPACK_ENTRY,
+        preload: preloadPath("map"),
       },
     });
 
@@ -66,7 +65,7 @@ export default class MapWindow extends BrowserWindow {
 
     this.setIgnoreMouseEvents(true);
     this.setAlwaysOnTop(true, "screen-saver");
-    this.loadURL(MAP_WINDOW_WEBPACK_ENTRY);
+    this.loadURL(pageUrl("map"));
   }
 
   static clamp(value: number, min: number, max: number): number {

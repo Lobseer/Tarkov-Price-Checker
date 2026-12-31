@@ -1,7 +1,6 @@
 import { BrowserWindow } from "electron";
 
-declare const TOOLTIP_WINDOW_WEBPACK_ENTRY: string;
-declare const TOOLTIP_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
+import { pageUrl, preloadPath } from "../main/services/pages";
 
 export default class TooltipWindow extends BrowserWindow {
   constructor() {
@@ -20,11 +19,11 @@ export default class TooltipWindow extends BrowserWindow {
       // never seen - not tied to the user's "Always on top" setting
       alwaysOnTop: true,
       webPreferences: {
-        preload: TOOLTIP_WINDOW_PRELOAD_WEBPACK_ENTRY,
+        preload: preloadPath("tooltip"),
       },
     });
 
     this.setAlwaysOnTop(true, "screen-saver");
-    this.loadURL(TOOLTIP_WINDOW_WEBPACK_ENTRY);
+    this.loadURL(pageUrl("tooltip"));
   }
 }
