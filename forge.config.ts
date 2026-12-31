@@ -1,5 +1,3 @@
-import fs from "fs";
-import path from "path";
 import type { ForgeConfig } from "@electron-forge/shared-types";
 import { MakerSquirrel } from "@electron-forge/maker-squirrel";
 import { MakerZIP } from "@electron-forge/maker-zip";
@@ -14,9 +12,10 @@ import { rendererConfig } from "./webpack.renderer.config";
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    electronZipDir: process.env.ORBB_ELECTRON_ZIP_DIR,
     extraResource: [
-      "eng.traineddata",
-      "lib/ocr",
+      // Both language models ship beside ocr_cpp.exe.
+      process.env.ORBB_OCR_DIR || "lib/ocr",
       "icon.ico",
       "maps",
       // "renderer/assets/item-scanned.wav",
@@ -26,19 +25,6 @@ const config: ForgeConfig = {
     icon: "icon.ico",
   },
   rebuildConfig: {},
-  hooks: {
-    // Tesseract is initialised with Init(NULL, "eng"), which looks for the
-    // language data next to the executable rather than in resources. Runs for
-    // `package` and `make` alike, so an installer build gets it too.
-    postPackage: async (_config, { outputPaths }) => {
-      for (const output of outputPaths) {
-        const packaged = path.join(output, "resources", "eng.traineddata");
-        if (fs.existsSync(packaged)) {
-          fs.renameSync(packaged, path.join(output, "eng.traineddata"));
-        }
-      }
-    },
-  },
   makers: [
     new MakerSquirrel({}),
     new MakerZIP({}, ["darwin", "win32"]),

@@ -3,16 +3,15 @@ import {
   BrowserWindow,
   globalShortcut,
   ipcMain,
-  Menu,
   net,
   protocol,
   screen,
   session,
   shell,
-  Tray,
 } from "electron";
 import { pathToFileURL } from "url";
-import { openMainWindow } from "./services/windows";
+import { appIconPath, openMainWindow } from "./services/windows";
+import AppTray from "./services/tray";
 import Items from "../models/Items";
 import TooltipWindow from "../models/TooltipWindow";
 import OCRProcess from "../models/OCRProcess";
@@ -26,7 +25,9 @@ import fs from "fs";
 import { getUserConfigData, setUserConfigData } from "./services/config";
 import {
   UserConfig,
+  ENABLE_PROGRESS,
   getGameMode,
+  getLanguage,
   DEFAULT_QUEST_PANEL_HOTKEY,
   DEFAULT_QUEST_SCAN_HOTKEY,
   DEFAULT_MAP_HOTKEY,
@@ -41,6 +42,9 @@ import { OPERATIONAL_ID_PREFIX, type QuestChange } from "../models/TaskData";
 import { ammoChartUrl } from "../models/ammoCharts";
 import koffi from "koffi";
 
+let mainWindow: BrowserWindow;
+let appTray: AppTray | null = null;
+
 // Hotkey registration functions
 function registerHotkeys(userConfig: UserConfig) {
   // F1 - Main Window Toggle
@@ -48,11 +52,11 @@ function registerHotkeys(userConfig: UserConfig) {
     // Default to true if not set
     globalShortcut.register("F1", () => {
       console.log("Toggling main window visibility");
-      console.log(BrowserWindow.getAllWindows()[0].isVisible());
-      if (BrowserWindow.getAllWindows()[0].isVisible()) {
-        BrowserWindow.getAllWindows()[0].hide();
+      console.log(mainWindow.isVisible());
+      if (mainWindow.isVisible()) {
+        mainWindow.hide();
       } else {
-        BrowserWindow.getAllWindows()[0].show();
+        appTray?.showWindow();
       }
     });
   }
@@ -61,7 +65,7 @@ function registerHotkeys(userConfig: UserConfig) {
   if (userConfig.enableDeleteLowestItem !== false) {
     // Default to true if not set
     globalShortcut.register("F2", () => {
-      BrowserWindow.getAllWindows()[0].webContents.send(
+      mainWindow.webContents.send(
         IpcConstants.DeleteItem
       );
     });
@@ -71,7 +75,7 @@ function registerHotkeys(userConfig: UserConfig) {
   if (userConfig.enableDeleteLastItem !== false) {
     // Default to true if not set
     globalShortcut.register("F3", () => {
-      BrowserWindow.getAllWindows()[0].webContents.send(
+      mainWindow.webContents.send(
         IpcConstants.DeleteLastItem
       );
     });
@@ -81,7 +85,7 @@ function registerHotkeys(userConfig: UserConfig) {
   if (userConfig.enableIncrementLastItem !== false) {
     // Default to true if not set
     globalShortcut.register("F4", () => {
-      BrowserWindow.getAllWindows()[0].webContents.send(
+      mainWindow.webContents.send(
         IpcConstants.AddToItemCount
       );
     });
@@ -91,8 +95,8 @@ function registerHotkeys(userConfig: UserConfig) {
   // steps, see RequestScreenCalibration)
   screenCalibrationStep = () => {
       console.log("On step ", screenConfigureStep);
-      if (!BrowserWindow.getAllWindows()[0].isVisible()) {
-        BrowserWindow.getAllWindows()[0].show();
+      if (!mainWindow.isVisible()) {
+        appTray?.showWindow();
       }
 
       if (screenConfigureStep === 0) {
@@ -106,10 +110,10 @@ function registerHotkeys(userConfig: UserConfig) {
           greenValue,
           blueValue
         );
-        BrowserWindow.getAllWindows()[0].webContents.send(
+        mainWindow.webContents.send(
           IpcConstants.StartScreenConfigure
         );
-        BrowserWindow.getAllWindows()[0].webContents.send(
+        mainWindow.webContents.send(
           IpcConstants.DisableScreenConfigureNeeded
         );
         screenConfigureStep = 1;
@@ -141,7 +145,7 @@ function registerHotkeys(userConfig: UserConfig) {
             screenConfigureStep === 3
           ) {
             screenConfigureStep = 4;
-            BrowserWindow.getAllWindows()[0].webContents.send(
+            mainWindow.webContents.send(
               IpcConstants.ScreenConfigureScanningSingleRow
             );
           }
@@ -151,7 +155,7 @@ function registerHotkeys(userConfig: UserConfig) {
             screenConfigureStep === 4
           ) {
             screenConfigureStep = 5;
-            BrowserWindow.getAllWindows()[0].webContents.send(
+            mainWindow.webContents.send(
               IpcConstants.ScreenConfigureScanComplete
             );
 
@@ -178,7 +182,7 @@ function registerHotkeys(userConfig: UserConfig) {
         screenConfigureProcess.on("close", function (code) {
           console.log("Screen configure process closed with code:", code);
           if (screenConfigureStep !== 5) {
-            BrowserWindow.getAllWindows()[0].webContents.send(
+            mainWindow.webContents.send(
               IpcConstants.EndScreenConfigure
             );
           }
@@ -188,7 +192,7 @@ function registerHotkeys(userConfig: UserConfig) {
 
         if (typeof screenConfigureProcess.pid !== "number") {
           console.error("Error: Failed to spawn subprocess. PID is undefined.");
-          BrowserWindow.getAllWindows()[0].webContents.send(
+          mainWindow.webContents.send(
             IpcConstants.ScreenConfigureFailed
           );
           // Throw an error or handle the failure
@@ -203,7 +207,7 @@ function registerHotkeys(userConfig: UserConfig) {
             () => {
               console.log("Screen configure step 1 complete");
               screenConfigureStep = 2;
-              BrowserWindow.getAllWindows()[0].webContents.send(
+              mainWindow.webContents.send(
                 IpcConstants.ScreenConfigureStarted
               );
             },
@@ -225,7 +229,7 @@ function registerHotkeys(userConfig: UserConfig) {
 
   // F12 - Dev Tools (always registered)
   globalShortcut.register("F12", () => {
-    BrowserWindow.getAllWindows()[0].webContents.openDevTools();
+    mainWindow.webContents.openDevTools();
   });
 }
 
@@ -467,10 +471,18 @@ try {
     app.quit();
   }
 
+  // With the window in the tray, starting the app again must bring it back
+  // rather than add a second scanner and overlay
+  const isFirstInstance = isDev() || app.requestSingleInstanceLock();
+  if (!isFirstInstance) app.quit();
+  app.on("second-instance", () => appTray?.showWindow());
+
   // Better performance when a menu is not needed
   // Menu.setApplicationMenu(null);
 
   app.on("ready", async () => {
+    if (!isFirstInstance) return;
+
     session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
       callback({
         responseHeaders: {
@@ -499,17 +511,15 @@ try {
       MAIN_WINDOW_WEBPACK_ENTRY,
       MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY
     );
-    const mainWindow = openMainWindow(
+    mainWindow = await openMainWindow(
       MAIN_WINDOW_WEBPACK_ENTRY,
       MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY
     );
 
     const userConfig = getUserConfigData();
 
-    // (await mainWindow).setIgnoreMouseEvents(true);
-    (await mainWindow).on("close", () => {
-      app.quit();
-    });
+    appTray = new AppTray(() => mainWindow, appIconPath(), getLanguage(userConfig));
+    appTray.attach(mainWindow);
 
     // openMainWindow resolves after the page has loaded, so waiting for
     // ready-to-show here would usually miss the event - apply directly
@@ -537,10 +547,9 @@ try {
         playerLevel: bestLevel > 0 ? bestLevel : null,
         pmcFaction: progress?.pmcFaction ?? null,
       };
-      void mainWindow.then((win) => {
-        if (win.isDestroyed()) return;
-        win.webContents.send(IpcConstants.ProfileInfo, info);
-      });
+      if (!mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(IpcConstants.ProfileInfo, info);
+      }
       // The tooltip greys out flea prices the character's level cannot
       // trade at yet, so it needs to know the level too
       if (tooltipWindow && !tooltipWindow.isDestroyed()) {
@@ -1063,6 +1072,7 @@ try {
     }
 
     function initializeQuestPanel() {
+      if (!ENABLE_PROGRESS) return;
       ensureGameLogWatcher();
       const config = getUserConfigData();
       if (!taskScan) taskScan = new TaskScan(app.getPath("userData"));
@@ -1160,7 +1170,7 @@ try {
             if (userConfig.enableAlwaysOnTop) {
               new AlwaysOnTopProcess().initialize();
             }
-            BrowserWindow.getAllWindows()[0]?.webContents.send(
+            mainWindow?.webContents.send(
               IpcConstants.TooltipsReady
             );
           }, 500);
@@ -1193,7 +1203,7 @@ try {
         .fetchItems(
           initialUserConfig.tarkovMarketApiKey,
           getGameMode(initialUserConfig),
-          initialUserConfig.tarkovTrackerApiToken
+          ENABLE_PROGRESS ? initialUserConfig.tarkovTrackerApiToken : undefined
         )
         .then(async () => {
           setInterval(
@@ -1204,9 +1214,12 @@ try {
                 .fetchItems(
                   userConfig.tarkovMarketApiKey,
                   getGameMode(userConfig),
-                  userConfig.tarkovTrackerApiToken
+                  ENABLE_PROGRESS ? userConfig.tarkovTrackerApiToken : undefined
                 )
-                .then(() => pushQuestPanelData())
+                .then(() => {
+                  mainWindow.webContents.send(IpcConstants.ItemsDatabaseReady);
+                  pushQuestPanelData();
+                })
                 .catch((error) => {
                   // Keep serving the previously fetched prices if a refetch fails
                   log.warn("Periodic item refetch failed:", error);
@@ -1215,60 +1228,7 @@ try {
             1000 * 60 * 15
           );
 
-          // Initialize search index with retry logic
-          const maxRetries = 100;
-          const retryDelay = 400;
-          let retryCount = 0;
-          let searchIndexInitialized = false;
-
-          while (!searchIndexInitialized && retryCount < maxRetries) {
-            try {
-              // Check if items are loaded before attempting initialization
-              if (items.items.length === 0) {
-                retryCount++;
-                if (retryCount < maxRetries) {
-                  await new Promise((resolve) =>
-                    setTimeout(resolve, retryDelay)
-                  );
-                  continue;
-                } else {
-                  throw new Error(
-                    "Items not loaded after maximum retries - cannot initialize search index"
-                  );
-                }
-              }
-
-              // Attempt to initialize search index
-              items.initializeSearchIndex();
-
-              // Verify search index was actually created
-              if (items.searchIndex) {
-                searchIndexInitialized = true;
-                console.log("Item search index initialized successfully");
-              } else {
-                throw new Error(
-                  "Search index initialization returned without creating index"
-                );
-              }
-            } catch (error) {
-              retryCount++;
-              if (retryCount < maxRetries) {
-                log.warn(
-                  `Error initializing search index (attempt ${retryCount}/${maxRetries}), retrying in ${retryDelay}ms...`,
-                  error
-                );
-                await new Promise((resolve) => setTimeout(resolve, retryDelay));
-              } else {
-                log.error(
-                  "Failed to initialize search index after maximum retries",
-                  error
-                );
-                throw error;
-              }
-            }
-          }
-
-          ocr = new OCRProcess(items, BrowserWindow.getAllWindows()[0]);
+          ocr = new OCRProcess(items, mainWindow);
           ocr.initialize();
           console.log("OCR PROCESS INITIALIZED");
 
@@ -1279,14 +1239,14 @@ try {
 
           initializeQuestPanel();
 
-          BrowserWindow.getAllWindows()[0].webContents.send(
+          mainWindow.webContents.send(
             IpcConstants.ItemsDatabaseReady
           );
         })
         .catch((error) => {
           console.log("FAILED TO FETCH ITEMS FROM API:", error);
           log.warn("Initial item fetch failed, retrying in 60 seconds", error);
-          BrowserWindow.getAllWindows()[0]?.webContents.send(
+          mainWindow?.webContents.send(
             IpcConstants.ItemsDatabaseFailed
           );
           // The price API can be temporarily down (that is what killed the
@@ -1295,28 +1255,6 @@ try {
         });
     };
     startItemsFetch();
-
-    // FOR SOME REASON THESE BREAK THE APP WHEN PACKAGED |||||||||||||||||||||||||||||| WARNING
-    // const tray = new Tray(path.join(app.getAppPath(), "/favicon.ico"));
-
-    // const contextMenu = Menu.buildFromTemplate([
-    //   {
-    //     role: "about",
-    //     label: "Tarkov Price Checker",
-    //     icon: path.join(app.getAppPath(), "/favicon-16x16.png"),
-    //     enabled: false,
-    //   },
-    //   {
-    //     type: "separator",
-    //   },
-    //   {
-    //     role: "quit",
-    //     label: "Quit App",
-    //   },
-    // ]);
-
-    // tray.setToolTip("Tarkov Price Checker");
-    // tray.setContextMenu(contextMenu);
 
     // Register hotkeys based on user config
     const hotkeyUserConfig = getUserConfigData();
@@ -1440,7 +1378,7 @@ try {
     }, OVERLAY_HOVER_POLL_MS);
 
     // Quest panel buttons
-    ipcMain.on(IpcConstants.QuestPanelToggleScan, () => toggleScanSession());
+    ipcMain.on(IpcConstants.QuestPanelToggleScan, () => ENABLE_PROGRESS && toggleScanSession());
     // Right-click throws a scanned task away. Only the rotating ones: a quest
     // the catalog knows comes from your own logs and would be back a second
     // later, so there is nothing to throw away.
@@ -1548,8 +1486,9 @@ try {
           await items.fetchItems(
             userConfig.tarkovMarketApiKey,
             getGameMode(userConfig),
-            userConfig.tarkovTrackerApiToken
+            ENABLE_PROGRESS ? userConfig.tarkovTrackerApiToken : undefined
           );
+          mainWindow.webContents.send(IpcConstants.ItemsDatabaseReady);
           pushQuestPanelData();
           return true;
         }
@@ -1563,6 +1502,7 @@ try {
     ipcMain.handle(
       IpcConstants.ValidateTarkovTrackerToken,
       async (_event, token: string) => {
+        if (!ENABLE_PROGRESS) return { ok: false };
         try {
           return await items.taskData.validateToken(token);
         } catch (error) {
@@ -1577,9 +1517,11 @@ try {
       (_event, userConfig: UserConfig) => {
         const previous = getUserConfigData();
         setUserConfigData(userConfig);
-        const tokenChanged =
-          (userConfig.tarkovTrackerApiToken ?? "") !== (previous.tarkovTrackerApiToken ?? "");
-        if (tokenChanged || (userConfig.syncToTracker !== false) !== (previous.syncToTracker !== false)) {
+        appTray?.setLanguage(getLanguage(userConfig));
+        if (ocr) ocr.lowestAcceptableScore = userConfig.lowestAcceptableScore ?? 50;
+        const tokenChanged = ENABLE_PROGRESS && (
+          (userConfig.tarkovTrackerApiToken ?? "") !== (previous.tarkovTrackerApiToken ?? ""));
+        if (ENABLE_PROGRESS && (tokenChanged || (userConfig.syncToTracker !== false) !== (previous.syncToTracker !== false))) {
           getTrackerSync().configure(
             userConfig.tarkovTrackerApiToken ?? null,
             userConfig.syncToTracker !== false
@@ -1596,7 +1538,7 @@ try {
         // Apply quest-panel settings live
         if (userConfig.enableQuestPanel === false) {
           destroyQuestPanel();
-        } else if (items && ocr) {
+        } else if (ENABLE_PROGRESS && items && ocr) {
           initializeQuestPanel();
           const hotkey =
             userConfig.questPanelHotkey ?? DEFAULT_QUEST_PANEL_HOTKEY;
@@ -1646,40 +1588,22 @@ try {
     // IPC handler to toggle frameless mode
     ipcMain.handle(
       IpcConstants.ToggleFrameless,
-      async (_event, enabled: boolean) => {
-        const windows = BrowserWindow.getAllWindows();
-        if (windows.length > 0) {
-          const win = windows[0];
-          // Remove the close listener temporarily so the app doesn't quit
-          win.removeAllListeners("close");
-
-          win.close();
-
-          setTimeout(async () => {
-            // Re-open the main window. openMainWindow will create a new one since windows.length is now 0.
-            // It will use the updated user config.
-            const newWin = await openMainWindow(
-              MAIN_WINDOW_WEBPACK_ENTRY,
-              MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY
-            );
-
-            if (ocr) {
-              ocr.setPriceListWindow(newWin);
-            }
-
-            if (items && items.itemsAreLoaded()) {
-              newWin.webContents.send(IpcConstants.ItemsDatabaseReady);
-            }
-
-            if (getUserConfigData().enableAlwaysOnTop) {
-              new AlwaysOnTopProcess().initialize();
-            }
-
-            newWin.on("close", () => {
-              app.quit();
-            });
-          }, 1000);
-        }
+      async (event) => {
+        if (event.sender !== mainWindow.webContents) return false;
+        // Keep the old window alive until the replacement loads. Closing the
+        // only window first quits Electron when tooltips are switched off.
+        const old = mainWindow;
+        const next = await openMainWindow(
+          MAIN_WINDOW_WEBPACK_ENTRY,
+          MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY
+        );
+        mainWindow = next;
+        appTray.attach(next);
+        ocr?.setPriceListWindow(next);
+        if (items?.itemsAreLoaded()) next.webContents.send(IpcConstants.ItemsDatabaseReady);
+        if (tooltipWindow) next.webContents.send(IpcConstants.TooltipsReady);
+        if (getUserConfigData().enableAlwaysOnTop) new AlwaysOnTopProcess().initialize();
+        old.destroy();
         return true;
       }
     );
@@ -1709,10 +1633,10 @@ try {
         if (enabled) {
           globalShortcut.register("F1", () => {
             console.log("Toggling main window visibility");
-            if (BrowserWindow.getAllWindows()[0].isVisible()) {
-              BrowserWindow.getAllWindows()[0].hide();
+            if (mainWindow.isVisible()) {
+              mainWindow.hide();
             } else {
-              BrowserWindow.getAllWindows()[0].show();
+              appTray?.showWindow();
             }
           });
         } else {
@@ -1732,7 +1656,7 @@ try {
       async (_event, enabled: boolean) => {
         if (enabled) {
           globalShortcut.register("F2", () => {
-            BrowserWindow.getAllWindows()[0].webContents.send(
+            mainWindow.webContents.send(
               IpcConstants.DeleteItem
             );
           });
@@ -1753,7 +1677,7 @@ try {
       async (_event, enabled: boolean) => {
         if (enabled) {
           globalShortcut.register("F3", () => {
-            BrowserWindow.getAllWindows()[0].webContents.send(
+            mainWindow.webContents.send(
               IpcConstants.DeleteLastItem
             );
           });
@@ -1774,7 +1698,7 @@ try {
       async (_event, enabled: boolean) => {
         if (enabled) {
           globalShortcut.register("F4", () => {
-            BrowserWindow.getAllWindows()[0].webContents.send(
+            mainWindow.webContents.send(
               IpcConstants.AddToItemCount
             );
           });
@@ -1796,8 +1720,8 @@ try {
         if (enabled) {
           globalShortcut.register("F6", () => {
             console.log("On step ", screenConfigureStep);
-            if (!BrowserWindow.getAllWindows()[0].isVisible()) {
-              BrowserWindow.getAllWindows()[0].show();
+            if (!mainWindow.isVisible()) {
+              appTray?.showWindow();
             }
 
             if (screenConfigureStep === 0) {
@@ -1812,10 +1736,10 @@ try {
                 greenValue,
                 blueValue
               );
-              BrowserWindow.getAllWindows()[0].webContents.send(
+              mainWindow.webContents.send(
                 IpcConstants.StartScreenConfigure
               );
-              BrowserWindow.getAllWindows()[0].webContents.send(
+              mainWindow.webContents.send(
                 IpcConstants.DisableScreenConfigureNeeded
               );
               screenConfigureStep = 1;
@@ -1861,7 +1785,7 @@ try {
                   screenConfigureStep === 3
                 ) {
                   screenConfigureStep = 4;
-                  BrowserWindow.getAllWindows()[0].webContents.send(
+                  mainWindow.webContents.send(
                     IpcConstants.ScreenConfigureScanningSingleRow
                   );
                 }
@@ -1871,7 +1795,7 @@ try {
                   screenConfigureStep === 4
                 ) {
                   screenConfigureStep = 5;
-                  BrowserWindow.getAllWindows()[0].webContents.send(
+                  mainWindow.webContents.send(
                     IpcConstants.ScreenConfigureScanComplete
                   );
 
@@ -1904,7 +1828,7 @@ try {
               screenConfigureProcess.on("close", function (code) {
                 console.log("Screen configure process closed with code:", code);
                 if (screenConfigureStep !== 5) {
-                  BrowserWindow.getAllWindows()[0].webContents.send(
+                  mainWindow.webContents.send(
                     IpcConstants.EndScreenConfigure
                   );
                 }
@@ -1916,7 +1840,7 @@ try {
                 console.error(
                   "Error: Failed to spawn subprocess. PID is undefined."
                 );
-                BrowserWindow.getAllWindows()[0].webContents.send(
+                mainWindow.webContents.send(
                   IpcConstants.ScreenConfigureFailed
                 );
                 // Throw an error or handle the failure
@@ -1931,7 +1855,7 @@ try {
                   () => {
                     console.log("Screen configure step 1 complete");
                     screenConfigureStep = 2;
-                    BrowserWindow.getAllWindows()[0].webContents.send(
+                    mainWindow.webContents.send(
                       IpcConstants.ScreenConfigureStarted
                     );
                   },
@@ -1968,7 +1892,7 @@ try {
     //       const alwaysOnTopProcess = new AlwaysOnTopProcess();
     //       alwaysOnTopProcess.initialize();
     //       ocr.tooltipWindow = tooltipWindow;
-    //       BrowserWindow.getAllWindows()[0].webContents.send(
+    //       mainWindow.webContents.send(
     //         IpcConstants.TooltipsReady
     //       );
     //     }, 1000);

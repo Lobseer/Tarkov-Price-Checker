@@ -1,3 +1,6 @@
+> **Russian + English tooltip source branch**
+> The scanner executable in this fork is rebuilt to read Russian and English item names. Read the [Windows build and test notes](WINDOWS-RU.md) first. This fork disables game-log access, the quest panel, its map and TarkovTracker sync. The documentation below describes the original release.
+
 <div align="center">
 
 <img src="icon.png" alt="ORBB ToolTip" width="120">

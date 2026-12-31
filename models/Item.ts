@@ -2,6 +2,8 @@ export default class Item {
   id: string;
   name: string;
   shortName: string;
+  ruName?: string;
+  ruShortName?: string;
   availableOnFleaMarket: boolean;
   prices: ItemPrices;
   slots: number;
@@ -19,16 +21,21 @@ type ItemPrices = {
   latest: number;
   avgDay: number;
   avgWeek?: number;
+  symbol?: string;
+  rubRate?: number;
+  stale?: boolean;
   trader: TraderPrice;
 };
 
 type TraderPrice = {
   name: string;
+  ruName?: string;
   price: number;
 };
 
 export type ItemTask = {
   task: string;
+  ruTask?: string;
   count: number;
   inRaid: boolean;
   // "task" (quest) or "hideout" (station upgrade); older data had neither
@@ -46,9 +53,12 @@ export class ClientItem extends Item {
     super();
     this.availableOnFleaMarket = item.availableOnFleaMarket;
     this.id = item.id;
+    this.bsgId = item.bsgId;
     this.name = item.name;
     this.prices = item.prices;
     this.shortName = item.shortName;
+    this.ruName = item.ruName;
+    this.ruShortName = item.ruShortName;
     this.slots = item.slots;
     this.tasks = item.tasks;
     this.count = 1;
