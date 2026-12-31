@@ -78,36 +78,15 @@ const RU = {
   "Always On Top": "Поверх всех окон",
   "Keep the application window above all other windows. Toggle off and on to force refresh.":
     "Держать окно приложения поверх остальных. Если не сработало, выключите и включите снова.",
-  "Tarkov Market API Key": "API-ключ Tarkov Market",
-  "Enter your Tarkov Market API key (optional)":
-    "Введите ключ Tarkov Market (необязательно)",
-  "Enter API key...": "Введите ключ...",
-  "Please enter an API key": "Введите API-ключ",
-  "✓ API key validated and items updated!": "✓ Ключ принят, предметы обновлены",
-  "✗ Invalid API key": "✗ Неверный API-ключ",
-  "✗ Validation failed - please try again": "✗ Проверка не удалась, попробуйте ещё раз",
-  "✓ API key cleared - using Tarkov.dev fallback":
-    "✓ Ключ удалён, используются данные Tarkov.dev",
-  "✗ Failed to clear API key": "✗ Не удалось удалить ключ",
   "Game Mode": "Режим игры",
-  "Which flea market to price from: regular PvP, the seasonal PvP wipe, or PvE (tarkov.dev data only)":
-    "Цены какой барахолки показывать: обычный PvP, сезонный PvP или PvE (только данные tarkov.dev)",
+  "Which flea market to price from: regular PvP, the seasonal PvP wipe, or PvE":
+    "Цены какой барахолки показывать: обычный PvP, сезонный PvP или PvE",
   PvP: "PvP",
   "Season PvP": "Сезон PvP",
   PvE: "PvE",
   "Show Price Per Slot": "Цена за слот",
   "Tooltips always show what the whole item sells for; this adds the value per inventory slot for items bigger than 1x1":
     "Кроме полной цены показывать цену за один слот для предметов больше 1x1",
-  "Search Sensitivity": "Точность поиска",
-  "Lower = more results (potentially wrong), Higher = more accurate results (fewer matches)":
-    "Меньше — больше результатов, но возможны ошибки. Больше — точнее, но совпадений меньше.",
-  "Border Color Override": "Цвет рамки подсказки",
-  "Override the default border color used for scanning (RGB values 0-255,":
-    "Цвет рамки, по которому сканер ищет подсказку (RGB 0-255,",
-  "requires restart": "нужен перезапуск",
-  Red: "Красный",
-  Green: "Зелёный",
-  Blue: "Синий",
   "Main Window Toggle (F1)": "Главное окно (F1)",
   "Delete Lowest Item (F2)": "Удалить самый дешёвый (F2)",
   "Delete the lowest value item from the list": "Удалить из списка самый дешёвый предмет",

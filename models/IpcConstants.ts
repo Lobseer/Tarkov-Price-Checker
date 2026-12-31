@@ -22,7 +22,6 @@ export default class IpcConstants {
   static ToggleFrameless = "toggle-frameless";
   static ToggleAlwaysOnTop = "toggle-always-on-top";
   static GetAllItems = "get-all-items";
-  static ValidateApiKey = "validate-api-key";
   static ValidateTarkovTrackerToken = "validate-tarkovtracker-token";
   static RefetchItems = "refetch-items";
   static ToggleMainWindow = "toggle-main-window";

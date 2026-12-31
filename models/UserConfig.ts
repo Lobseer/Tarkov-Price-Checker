@@ -37,13 +37,8 @@ export type UserConfig = {
   enableTooltips?: boolean;
   isFrameless?: boolean;
   enableAlwaysOnTop?: boolean;
-  tarkovMarketApiKey?: string;
   tarkovTrackerApiToken?: string;
   syncToTracker?: boolean; // push scanned / logged progress to TarkovTracker (default on)
-  lowestAcceptableScore?: number;
-  borderColorRed?: number; // 0-255
-  borderColorGreen?: number; // 0-255
-  borderColorBlue?: number; // 0-255
   enableMainWindowToggle?: boolean;
   enableDeleteLowestItem?: boolean;
   enableDeleteLastItem?: boolean;

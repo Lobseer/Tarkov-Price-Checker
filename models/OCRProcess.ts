@@ -8,7 +8,10 @@ import { isDev } from "../utils";
 import koffi from "koffi";
 import log from "electron-log";
 import Item from "./Item";
-import { getUserConfigData } from "../main/services/config";
+
+// How sure an approximate match has to be. On real item names, lower values
+// mostly add wrong items and higher ones mostly lose right ones
+const MIN_SCORE = 50;
 
 export default class OCRProcess {
   constructor(items: Items, priceListWindow: BrowserWindow) {
@@ -19,7 +22,6 @@ export default class OCRProcess {
   public tooltipWindow: TooltipWindow | null;
   protected priceListWindow: BrowserWindow;
   protected items: Items;
-  public lowestAcceptableScore = 50;
   // Miss-log throttle: remember recently logged OCR strings so a name the
   // scanner keeps re-reading is written to the log once, not every frame
   protected recentMissLog = new Map<string, number>();
@@ -167,23 +169,12 @@ export default class OCRProcess {
       y: "long",
     });
 
-    // Get RGB border color values from config
-    const userConfig = getUserConfigData();
-    this.lowestAcceptableScore = userConfig.lowestAcceptableScore ?? 50;
-    const redValue = userConfig.borderColorRed ?? 82;
-    const greenValue = userConfig.borderColorGreen ?? 89;
-    const blueValue = userConfig.borderColorBlue ?? 90;
 
     isDev()
-      ? console.log(
-          "Initializing OCR process with values:",
-          redValue,
-          greenValue,
-          blueValue
-        )
+      ? console.log("Initializing OCR process")
       : log.info("Initializing OCR process");
 
-    this.spawnHelper(redValue, greenValue, blueValue);
+    this.spawnHelper();
   }
 
   // Stop the helper for good (app quitting): no restart
@@ -194,14 +185,13 @@ export default class OCRProcess {
     if (this.ocrProcess && !this.ocrProcess.killed) this.ocrProcess.kill();
   }
 
-  private spawnHelper(redValue: number, greenValue: number, blueValue: number): void {
+  private spawnHelper(): void {
     this.lineBuffer = "";
     this.scanCollecting = false;
     const directory = isDev()
       ? path.join(app.getAppPath(), "lib", "ocr")
       : path.join(process.resourcesPath, "ocr");
-    const ocrProcess = spawn(path.join(directory, "ocr_cpp.exe"),
-      [redValue, greenValue, blueValue].map(String), { cwd: directory });
+    const ocrProcess = spawn(path.join(directory, "ocr_cpp.exe"), [], { cwd: directory });
 
     this.ocrProcess = ocrProcess;
     ocrProcess.stdout.setEncoding("utf-8");
@@ -228,7 +218,7 @@ export default class OCRProcess {
       log.warn("OCR helper exited unexpectedly - restarting in 2s");
       setTimeout(() => {
         if (this.stopping || this.ocrProcess) return;
-        this.spawnHelper(redValue, greenValue, blueValue);
+        this.spawnHelper();
       }, 2000);
     });
 
@@ -238,7 +228,7 @@ export default class OCRProcess {
     // wedged (a hung OCR call, a blocked write) - kill it and let the
     // close handler bring a fresh one up
     this.lastHelperOutput = Date.now();
-    this.restartHelper = () => this.spawnHelper(redValue, greenValue, blueValue);
+    this.restartHelper = () => this.spawnHelper();
     if (!this.watchdogTimer) {
       this.watchdogTimer = setInterval(() => {
         if (this.stopping) return;
@@ -434,7 +424,7 @@ export default class OCRProcess {
           const russian = /[а-яё]/i.test(itemName);
           const lowerThreshold = !russian &&
             /magnet|arena|cult|poste|kektape|military|matche|sewing|key tool/i.test(itemName);
-          const score = lowerThreshold ? 12 : this.lowestAcceptableScore;
+          const score = lowerThreshold ? 12 : MIN_SCORE;
           item = this.items.search(itemName, score);
           if (!item && !russian) {
             // Legacy corrections for specific English OCR errors.

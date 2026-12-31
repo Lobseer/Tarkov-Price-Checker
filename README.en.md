@@ -88,13 +88,13 @@ F1 to F6 can be turned off in the settings.
 
 **No tooltip appears.** Check in this order: borderless mode, tooltips enabled, calibration. Keep the cursor on the item until the game's own tooltip appears, because that is what the app reads.
 
-**Some items are not recognized.** The scanner finds the tooltip by its border color. If BSG changes the interface, you can adjust the color in the settings (82 / 89 / 90 by default). Text it could not match is written to `%APPDATA%\Tarkov Price Checker\logs\main.log`.
+**Some items are not recognized.** The scanner finds the tooltip by its border color. If BSG changes the interface, the app will need an update. Text it could not match is written to `%APPDATA%\Tarkov Price Checker\logs\main.log`.
 
 **There is a trader price but no flea market price.** The item cannot be sold on the flea market, or there is no data for the chosen mode yet. Prices from another mode are never used instead. In seasonal mode, "Old quote" means the data is more than a day old or its date is unknown.
 
 **Loading takes long, or "Fetching Items from Database Failed".** tarkov.dev is unavailable or your connection is slow. The app tries again after a minute.
 
-**Where are the settings?** In `%APPDATA%\Tarkov Price Checker\user-config.json`. It may contain your API key, so do not send it to anyone. If you used ORBB ToolTip before, its settings are copied on the first start. Do not run both apps at once, or you will see two tooltips.
+**Where are the settings?** In `%APPDATA%\Tarkov Price Checker\user-config.json`. If you came from ORBB ToolTip, it may still hold a TarkovTracker token, so do not send it to anyone. If you used ORBB ToolTip before, its settings are copied on the first start. Do not run both apps at once, or you will see two tooltips.
 
 ## How it works
 

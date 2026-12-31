@@ -9,7 +9,6 @@ import {
   DEFAULT_QUEST_SCAN_HOTKEY,
   DEFAULT_MAP_HOTKEY,
 } from "../../models/UserConfig";
-import { TextKey } from "../../models/i18n";
 import { setLanguage, useLanguage } from "../state/language";
 import { classNames } from "../../utils";
 
@@ -27,18 +26,8 @@ interface SettingsProps {
   onIsFramelessChange: (enabled: boolean) => void;
   enableAlwaysOnTop: boolean;
   onEnableAlwaysOnTopChange: (enabled: boolean) => void;
-  tarkovMarketApiKey: string;
-  onTarkovMarketApiKeyChange: (apiKey: string) => void;
   tarkovTrackerApiToken: string;
   onTarkovTrackerApiTokenChange: (token: string) => void;
-  lowestAcceptableScore: number;
-  onLowestAcceptableScoreChange: (score: number) => void;
-  borderColorRed: number;
-  onBorderColorRedChange: (red: number) => void;
-  borderColorGreen: number;
-  onBorderColorGreenChange: (green: number) => void;
-  borderColorBlue: number;
-  onBorderColorBlueChange: (blue: number) => void;
   enableMainWindowToggle: boolean;
   onEnableMainWindowToggleChange: (enabled: boolean) => void;
   enableDeleteLowestItem: boolean;
@@ -67,18 +56,8 @@ export default function Settings({
   onIsFramelessChange,
   enableAlwaysOnTop,
   onEnableAlwaysOnTopChange,
-  tarkovMarketApiKey,
-  onTarkovMarketApiKeyChange,
   tarkovTrackerApiToken,
   onTarkovTrackerApiTokenChange,
-  lowestAcceptableScore,
-  onLowestAcceptableScoreChange,
-  borderColorRed,
-  onBorderColorRedChange,
-  borderColorGreen,
-  onBorderColorGreenChange,
-  borderColorBlue,
-  onBorderColorBlueChange,
   enableMainWindowToggle,
   onEnableMainWindowToggleChange,
   enableDeleteLowestItem,
@@ -102,16 +81,9 @@ export default function Settings({
   const [localIsFrameless, setLocalIsFrameless] = useState(isFrameless);
   const [localEnableAlwaysOnTop, setLocalEnableAlwaysOnTop] =
     useState(enableAlwaysOnTop);
-  const [localTarkovMarketApiKey, setLocalTarkovMarketApiKey] =
-    useState(tarkovMarketApiKey);
   const [localTarkovTrackerApiToken, setLocalTarkovTrackerApiToken] = useState(
     tarkovTrackerApiToken
   );
-  const [localLowestAcceptableScore, setLocalLowestAcceptableScore] =
-    useState(lowestAcceptableScore);
-  const [localBorderColorRed, setLocalBorderColorRed] = useState(borderColorRed);
-  const [localBorderColorGreen, setLocalBorderColorGreen] = useState(borderColorGreen);
-  const [localBorderColorBlue, setLocalBorderColorBlue] = useState(borderColorBlue);
   const [localEnableMainWindowToggle, setLocalEnableMainWindowToggle] =
     useState(enableMainWindowToggle);
   const [localEnableDeleteLowestItem, setLocalEnableDeleteLowestItem] =
@@ -145,9 +117,6 @@ export default function Settings({
       })
       .catch(() => undefined);
   }, []);
-  const [isValidatingApiKey, setIsValidatingApiKey] = useState(false);
-  const [apiKeyValidationMessage, setApiKeyValidationMessage] =
-    useState<TextKey | "">("");
   const [isValidatingTrackerToken, setIsValidatingTrackerToken] =
     useState(false);
   const [trackerTokenMessage, setTrackerTokenMessage] = useState("");
@@ -174,28 +143,8 @@ export default function Settings({
   }, [enableAlwaysOnTop]);
 
   useEffect(() => {
-    setLocalTarkovMarketApiKey(tarkovMarketApiKey);
-  }, [tarkovMarketApiKey]);
-
-  useEffect(() => {
     setLocalTarkovTrackerApiToken(tarkovTrackerApiToken);
   }, [tarkovTrackerApiToken]);
-
-  useEffect(() => {
-    setLocalLowestAcceptableScore(lowestAcceptableScore);
-  }, [lowestAcceptableScore]);
-
-  useEffect(() => {
-    setLocalBorderColorRed(borderColorRed);
-  }, [borderColorRed]);
-
-  useEffect(() => {
-    setLocalBorderColorGreen(borderColorGreen);
-  }, [borderColorGreen]);
-
-  useEffect(() => {
-    setLocalBorderColorBlue(borderColorBlue);
-  }, [borderColorBlue]);
 
   useEffect(() => {
     setLocalEnableMainWindowToggle(enableMainWindowToggle);
@@ -322,124 +271,6 @@ export default function Settings({
         "Failed to save user config or toggle always on top:",
         error
       );
-    }
-  };
-
-  const handleApiKeyValidation = async () => {
-    if (!localTarkovMarketApiKey.trim()) {
-      setApiKeyValidationMessage("Please enter an API key");
-      return;
-    }
-
-    setIsValidatingApiKey(true);
-    setApiKeyValidationMessage("");
-
-    try {
-      const isValid = await window.electron.validateApiKey(localTarkovMarketApiKey.trim());
-
-      if (isValid) {
-        // Save to user config
-        const config: UserConfig = await window.electron.getUserConfig();
-        config.tarkovMarketApiKey = localTarkovMarketApiKey.trim();
-        await window.electron.setUserConfig(config);
-
-        // Update parent state
-        onTarkovMarketApiKeyChange(localTarkovMarketApiKey.trim());
-
-        // Refetch items with new API key
-        await window.electron.refetchItems();
-
-        setApiKeyValidationMessage("✓ API key validated and items updated!");
-      } else {
-        setApiKeyValidationMessage("✗ Invalid API key");
-      }
-    } catch (error) {
-      console.error("API key validation failed:", error);
-      setApiKeyValidationMessage("✗ Validation failed - please try again");
-    } finally {
-      setIsValidatingApiKey(false);
-    }
-  };
-
-  const handleApiKeyClear = async () => {
-    setLocalTarkovMarketApiKey("");
-    onTarkovMarketApiKeyChange("");
-
-    try {
-      // Save empty API key to user config
-      const config: UserConfig = await window.electron.getUserConfig();
-      config.tarkovMarketApiKey = "";
-      await window.electron.setUserConfig(config);
-
-      // Refetch items using fallback API
-      await window.electron.refetchItems();
-
-      setApiKeyValidationMessage("✓ API key cleared - using Tarkov.dev fallback");
-    } catch (error) {
-      console.error("Failed to clear API key:", error);
-      setApiKeyValidationMessage("✗ Failed to clear API key");
-    }
-  };
-
-  const handleLowestAcceptableScoreChange = async (score: number) => {
-    setLocalLowestAcceptableScore(score);
-    onLowestAcceptableScoreChange(score);
-
-    // Save to user config
-    try {
-      const config: UserConfig = await window.electron.getUserConfig();
-      config.lowestAcceptableScore = score;
-      await window.electron.setUserConfig(config);
-    } catch (error) {
-      console.error("Failed to save user config:", error);
-    }
-  };
-
-  const handleBorderColorRedChange = async (red: number) => {
-    // Clamp value between 0 and 255
-    const clampedRed = Math.max(0, Math.min(255, red));
-    setLocalBorderColorRed(clampedRed);
-    onBorderColorRedChange(clampedRed);
-
-    // Save to user config
-    try {
-      const config: UserConfig = await window.electron.getUserConfig();
-      config.borderColorRed = clampedRed;
-      await window.electron.setUserConfig(config);
-    } catch (error) {
-      console.error("Failed to save user config:", error);
-    }
-  };
-
-  const handleBorderColorGreenChange = async (green: number) => {
-    // Clamp value between 0 and 255
-    const clampedGreen = Math.max(0, Math.min(255, green));
-    setLocalBorderColorGreen(clampedGreen);
-    onBorderColorGreenChange(clampedGreen);
-
-    // Save to user config
-    try {
-      const config: UserConfig = await window.electron.getUserConfig();
-      config.borderColorGreen = clampedGreen;
-      await window.electron.setUserConfig(config);
-    } catch (error) {
-      console.error("Failed to save user config:", error);
-    }
-  };
-
-  const handleBorderColorBlueChange = async (blue: number) => {
-    // Clamp value between 0 and 255
-    const clampedBlue = Math.max(0, Math.min(255, blue));
-    setLocalBorderColorBlue(clampedBlue);
-    onBorderColorBlueChange(clampedBlue);
-
-    // Save to user config
-    try {
-      const config: UserConfig = await window.electron.getUserConfig();
-      config.borderColorBlue = clampedBlue;
-      await window.electron.setUserConfig(config);
-    } catch (error) {
-      console.error("Failed to save user config:", error);
     }
   };
 
@@ -750,6 +581,37 @@ export default function Settings({
           </div>
         </div> ) : (
           <div className="text-white space-y-4">
+            {/* Game Mode */}
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="text-sm font-medium">{t("Game Mode")}</span>
+                <p className="text-xs text-surface-400">
+                  {t("Which flea market to price from: regular PvP, the seasonal PvP wipe, or PvE")}
+                </p>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label={t("Game Mode")}
+                className="inline-flex shrink-0 rounded-md overflow-hidden border border-surface-600"
+              >
+                {(Object.keys(GAME_MODE_LABELS) as GameMode[]).map((mode) => (
+                  <button
+                    key={mode}
+                    role="radio"
+                    aria-checked={localGameMode === mode}
+                    onClick={() => handleGameModeChange(mode)}
+                    className={`px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      localGameMode === mode
+                        ? "bg-accent-500 text-white"
+                        : "bg-surface-700 text-surface-300 hover:bg-surface-600"
+                    }`}
+                  >
+                    {t(GAME_MODE_LABELS[mode])}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Language: titled in both, so it can be found from either */}
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium">Язык / Language</span>
@@ -867,6 +729,36 @@ export default function Settings({
               </button>
             </div>
 
+            {/* Show Price Per Slot Toggle */}
+            <div className="flex items-center justify-between">
+              <div>
+                <label
+                  htmlFor="show-per-slot-price-toggle"
+                  className="text-sm font-medium cursor-pointer"
+                >
+                  {t("Show Price Per Slot")}
+                </label>
+                <p className="text-xs text-surface-400">
+                  {t("Tooltips always show what the whole item sells for; this adds the value per inventory slot for items bigger than 1x1")}
+                </p>
+              </div>
+              <button
+                id="show-per-slot-price-toggle"
+                onClick={() => handleShowPerSlotPriceToggle(!localShowPerSlotPrice)}
+                className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
+                  localShowPerSlotPrice ? "bg-accent-500" : "bg-surface-600"
+                }`}
+                role="switch"
+                aria-checked={localShowPerSlotPrice}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                    localShowPerSlotPrice ? "translate-x-[22px]" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
+
             {/* Frameless Mode Toggle */}
             <div className="flex items-center justify-between">
               <div>
@@ -925,59 +817,6 @@ export default function Settings({
                   }`}
                 />
               </button>
-            </div>
-
-            {/* Tarkov Market API Key */}
-            <div className="space-y-2">
-              <div>
-                <label
-                  htmlFor="api-key-input"
-                  className="text-sm font-medium"
-                >
-                  {t("Tarkov Market API Key")}
-                </label>
-                <p className="text-xs text-surface-400">
-                  {t("Enter your Tarkov Market API key (optional)")}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <input
-                  id="api-key-input"
-                  type="password"
-                  value={localTarkovMarketApiKey}
-                  onChange={(e) => setLocalTarkovMarketApiKey(e.target.value)}
-                  placeholder={t("Enter API key...")}
-                  className="flex-1 px-3 w-[105px] py-1 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
-                />
-                <button
-                  onClick={handleApiKeyValidation}
-                  disabled={isValidatingApiKey}
-                  className={`px-4 py-1 rounded-md font-medium transition-colors ${
-                    isValidatingApiKey
-                      ? "bg-surface-600 text-surface-400 cursor-not-allowed"
-                      : "bg-accent-500 hover:bg-accent-600 text-white"
-                  }`}
-                >
-                  {isValidatingApiKey ? (
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" className="size-5 animate-spin fill-white"><path opacity=".4" fill="currentColor" d="M0 256c0 141.4 114.6 256 256 256 107.8 0 200-66.6 237.8-160.9-6.6 16.4-25.2 24.4-41.6 17.8s-24.4-25.2-17.8-41.7C406.1 398 336.9 448 256 448 150 448 64 362 64 256S150 64 256 64c9.3 0 18.5 .7 27.5 1.9-17.5-2.5-29.6-18.7-27.1-36.2 2.5-17.2 18.2-29.3 35.4-27.3-11.7-1.6-23.6-2.5-35.8-2.5-141.4 0-256 114.6-256 256z"/><path fill="currentColor" d="M256.3 29.7c2.5-17.5 18.7-29.6 36.2-27.1 124.1 17.8 219.5 124.4 219.5 253.4 0 33.5-6.5 65.6-18.2 95.1-6.6 16.4-25.2 24.4-41.6 17.8s-24.4-25.2-17.8-41.6c8.8-22 13.7-46 13.7-71.3 0-96.7-71.5-176.7-164.5-190.1-17.5-2.5-29.6-18.7-27.1-36.2z"/></svg>
-                  ) : <svg xmlns="http://www.w3.org/2000/svg" className="size-5 fill-white" viewBox="0 0 640 640"><path d="M530.8 134.1C545.1 144.5 548.3 164.5 537.9 178.8L281.9 530.8C276.4 538.4 267.9 543.1 258.5 543.9C249.1 544.7 240 541.2 233.4 534.6L105.4 406.6C92.9 394.1 92.9 373.8 105.4 361.3C117.9 348.8 138.2 348.8 150.7 361.3L252.2 462.8L486.2 141.1C496.6 126.8 516.6 123.6 530.9 134z"/></svg>}
-                </button>
-                <button
-                  onClick={handleApiKeyClear}
-                  className="px-4 py-1 rounded-md font-medium transition-colors bg-red-500 hover:bg-red-600 text-white"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="size-5 fill-white"><path d="M210.5 480L333.5 480L398.8 414.7L225.3 241.2L98.6 367.9L210.6 479.9zM256 544L210.5 544C193.5 544 177.2 537.3 165.2 525.3L49 409C38.1 398.1 32 383.4 32 368C32 352.6 38.1 337.9 49 327L295 81C305.9 70.1 320.6 64 336 64C351.4 64 366.1 70.1 377 81L559 263C569.9 273.9 576 288.6 576 304C576 319.4 569.9 334.1 559 345L424 480L544 480C561.7 480 576 494.3 576 512C576 529.7 561.7 544 544 544L256 544z"/></svg>
-                </button>
-              </div>
-              {apiKeyValidationMessage && (
-                <p className={`text-sm ${
-                  apiKeyValidationMessage.includes("✓")
-                    ? "text-green-400"
-                    : "text-red-400"
-                }`}>
-                  {t(apiKeyValidationMessage)}
-                </p>
-              )}
             </div>
 
             {ENABLE_PROGRESS && <>
@@ -1083,37 +922,6 @@ export default function Settings({
 
             </>}
 
-            {/* Game Mode */}
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <span className="text-sm font-medium">{t("Game Mode")}</span>
-                <p className="text-xs text-surface-400">
-                  {t("Which flea market to price from: regular PvP, the seasonal PvP wipe, or PvE (tarkov.dev data only)")}
-                </p>
-              </div>
-              <div
-                role="radiogroup"
-                aria-label={t("Game Mode")}
-                className="inline-flex shrink-0 rounded-md overflow-hidden border border-surface-600"
-              >
-                {(Object.keys(GAME_MODE_LABELS) as GameMode[]).map((mode) => (
-                  <button
-                    key={mode}
-                    role="radio"
-                    aria-checked={localGameMode === mode}
-                    onClick={() => handleGameModeChange(mode)}
-                    className={`px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                      localGameMode === mode
-                        ? "bg-accent-500 text-white"
-                        : "bg-surface-700 text-surface-300 hover:bg-surface-600"
-                    }`}
-                  >
-                    {t(GAME_MODE_LABELS[mode])}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {ENABLE_PROGRESS && <>
             {/* Quest Panel */}
             <div className="space-y-2">
@@ -1211,123 +1019,6 @@ export default function Settings({
             </div>
 
             </>}
-
-            {/* Show Total Price Toggle */}
-            <div className="flex items-center justify-between">
-              <div>
-                <label
-                  htmlFor="show-per-slot-price-toggle"
-                  className="text-sm font-medium cursor-pointer"
-                >
-                  {t("Show Price Per Slot")}
-                </label>
-                <p className="text-xs text-surface-400">
-                  {t("Tooltips always show what the whole item sells for; this adds the value per inventory slot for items bigger than 1x1")}
-                </p>
-              </div>
-              <button
-                id="show-per-slot-price-toggle"
-                onClick={() => handleShowPerSlotPriceToggle(!localShowPerSlotPrice)}
-                className={`relative inline-flex h-5 w-10 min-w-10 items-center rounded-full transition-colors ${
-                  localShowPerSlotPrice ? "bg-accent-500" : "bg-surface-600"
-                }`}
-                role="switch"
-                aria-checked={localShowPerSlotPrice}
-              >
-                <span
-                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                    localShowPerSlotPrice ? "translate-x-[22px]" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* Lowest Acceptable Score Slider */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="score-slider"
-                  className="text-sm font-medium"
-                >
-                  {t("Search Sensitivity")}
-                </label>
-                <span className="text-sm text-surface-400">
-                  {localLowestAcceptableScore}
-                </span>
-              </div>
-              <p className="text-xs text-surface-400">
-                {t("Lower = more results (potentially wrong), Higher = more accurate results (fewer matches)")}
-              </p>
-              <input
-                id="score-slider"
-                type="range"
-                min="5"
-                max="200"
-                step="1"
-                value={localLowestAcceptableScore}
-                onChange={(e) => handleLowestAcceptableScoreChange(parseInt(e.target.value))}
-                className="w-full h-2 bg-surface-700 rounded-lg appearance-none cursor-pointer accent-accent-500"
-                style={{
-                  background: `linear-gradient(to right, rgb(var(--accent-500)) 0%, rgb(var(--accent-500)) ${
-                    localLowestAcceptableScore / 2
-                  }%, rgb(var(--surface-700)) ${localLowestAcceptableScore / 2}%, rgb(var(--surface-700)) 100%)`,
-                }}
-              />
-            </div>
-
-            {/* Border Color RGB Inputs */}
-            <div className="space-y-1">
-              <label className="text-sm font-medium">
-                {t("Border Color Override")}
-              </label>
-              <p className="text-xs text-surface-400">
-                {t("Override the default border color used for scanning (RGB values 0-255,")} <span className="font-bold">{t("requires restart")}</span>)
-              </p>
-              <div className="flex gap-2 items-center">
-                <div className="flex-1">
-                  <label htmlFor="border-red" className="block text-sm text-surface-300">
-                    {t("Red")}
-                  </label>
-                  <input
-                    id="border-red"
-                    type="number"
-                    min="0"
-                    max="255"
-                    value={localBorderColorRed}
-                    onChange={(e) => handleBorderColorRedChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label htmlFor="border-green" className="block text-sm text-surface-300">
-                    {t("Green")}
-                  </label>
-                  <input
-                    id="border-green"
-                    type="number"
-                    min="0"
-                    max="255"
-                    value={localBorderColorGreen}
-                    onChange={(e) => handleBorderColorGreenChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
-                  />
-                </div>
-                <div className="flex-1">
-                <label htmlFor="border-blue" className="block text-sm text-surface-300">
-                    {t("Blue")}
-                  </label>
-                  <input
-                    id="border-blue"
-                    type="number"
-                    min="0"
-                    max="255"
-                    value={localBorderColorBlue}
-                    onChange={(e) => handleBorderColorBlueChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-surface-700 border border-surface-600 rounded-md text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
-                  />
-                </div>
-              </div>
-            </div>
 
             {/* Hotkey Toggles */}
             <div className="space-y-3">

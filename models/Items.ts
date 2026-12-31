@@ -1,6 +1,5 @@
 import Item, { ItemTask } from "./Item";
 import MiniSearch from "minisearch";
-import TarkovMarketItem from "./TarkovMarketItem";
 import TaskData, { TrackerProgress, QuestEventMap } from "./TaskData";
 import {
   fetchTarkovDevJson,
@@ -180,12 +179,9 @@ export default class Items {
   }
 
   async fetchItems(
-    apiKey?: string,
     gameMode: GameMode = "regular",
     tarkovTrackerApiToken?: string
   ): Promise<void> {
-    // The optional provider has no seasonal mode in its request.
-    const tarkovMarketApiKey = gameMode === "pvp-season" ? "" : apiKey || "";
     const generation = ++this.fetchGeneration;
     const russian = fetchTarkovDevJson<TarkovDevTranslationsResponse>(
       `/${gameMode}/items_ru`, 6500
@@ -201,7 +197,7 @@ export default class Items {
       if (ru) {
         this.translations.set(gameMode, ru);
         for (const item of catalog) {
-          const id = item.bsgId ?? item.id;
+          const id = item.id;
           item.ruName = ru[`${id} Name`];
           item.ruShortName = ru[`${id} ShortName`];
         }
@@ -230,82 +226,14 @@ export default class Items {
     );
 
     try {
-      if (tarkovMarketApiKey.trim() !== "") {
-        console.log("Using Tarkov Market API key for item fetch");
-
-        const res = await fetch(
-          "https://api.tarkov-market.app/api/v1/items/all",
-          {
-            method: "GET",
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json",
-              "x-api-key": tarkovMarketApiKey,
-            },
-          }
-        );
-
-        if (!(res.status == 200 || res.status == 204)) {
-          throw new Error("Failed to fetch items");
-        }
-
-        const data: TarkovMarketItem[] = await res.json();
-        const formattedData: Item[] = data.map((item: TarkovMarketItem) => {
-          return {
-            id: item.uid,
-            bsgId: item.bsgId,
-            name: item.name,
-            shortName: item.shortName,
-            availableOnFleaMarket: !item.bannedOnFlea,
-            slots: item.slots,
-            prices: {
-              latest: item.price,
-              avgDay: item.avg24hPrice,
-              avgWeek: item.avg7daysPrice,
-              trader: {
-                name: item.traderName,
-                price: item.traderPriceRub,
-              },
-            },
-            tasks: [] as ItemTask[],
-            icon: item.icon,
-          };
-        });
-
-        if (generation !== this.fetchGeneration) return;
-        await publish(formattedData);
-      } else {
-        console.log("No API key provided, fetching items from tarkov.dev");
-        const itemsFromApi = await this.getItemsPromise(gameMode);
-        console.log(itemsFromApi.length + " items fetched from API");
-        if (generation !== this.fetchGeneration) return;
-        await publish(itemsFromApi);
-      }
+      const catalog = await this.getItemsPromise(gameMode);
+      if (generation !== this.fetchGeneration) return;
+      await publish(catalog);
       // Not awaited: a slow TarkovTracker call must not delay price data
       void this.attachItemTasks(itemTasksPromise, generation);
     } catch (error) {
       console.error("Failed to fetch items:", error);
-
-      // If we don't have an API key, we already tried Tarkov.dev above
-      if (tarkovMarketApiKey.trim() === "") {
-        throw new Error("Failed to fetch items from API");
-      }
-
-      // Try Tarkov.dev as fallback when API key fails
-      try {
-        console.log("Falling back to tarkov.dev API");
-        const itemsFromApi = await this.getItemsPromise(gameMode);
-        console.log(itemsFromApi.length + " items fetched from API");
-        if (generation !== this.fetchGeneration) return;
-        await publish(itemsFromApi);
-        void this.attachItemTasks(itemTasksPromise, generation);
-      } catch (fallbackError) {
-        console.error(
-          "Failed to fetch items from tarkov.dev API:",
-          fallbackError
-        );
-        throw new Error("Failed to fetch items from API");
-      }
+      throw new Error("Failed to fetch items from API");
     }
   }
 
@@ -407,7 +335,7 @@ export default class Items {
         this.questEvents
       );
       for (const item of this.items) {
-        item.tasks = taskMap.get(item.bsgId ?? item.id) ?? [];
+        item.tasks = taskMap.get(item.id) ?? [];
       }
     } catch (error) {
       log.warn("Failed to re-annotate items with quest events:", error);
@@ -433,7 +361,7 @@ export default class Items {
         this.questEvents
       );
       for (const item of this.items) {
-        item.tasks = taskMap.get(item.bsgId ?? item.id) ?? [];
+        item.tasks = taskMap.get(item.id) ?? [];
       }
       return progress;
     } catch (error) {
@@ -450,7 +378,7 @@ export default class Items {
     if (!taskMap || generation !== this.fetchGeneration) return;
 
     for (const item of this.items) {
-      item.tasks = taskMap.get(item.bsgId ?? item.id) ?? [];
+      item.tasks = taskMap.get(item.id) ?? [];
     }
   }
 
@@ -482,8 +410,7 @@ export default class Items {
     return traderNamesById;
   }
 
-  // English trader name (lower case) -> Russian. Keyed by name because the
-  // Tarkov Market provider has no trader ids. Never rejects: display only.
+  // English trader name (lower case) -> Russian. Never rejects: display only.
   private async getRussianTraderNames(gameMode: GameMode): Promise<Record<string, string>> {
     try {
       const [en, ru] = await Promise.all(["en", "ru"].map((lang) =>

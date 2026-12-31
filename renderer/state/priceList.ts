@@ -183,12 +183,12 @@ window.electron.receive(IpcConstants.ItemsDatabaseReady, async () => {
   // Reprice retained rows after a mode change or periodic refresh.
   const catalog: Item[] = await window.electron.getAllItems();
   if (generation !== refreshGeneration) return;
-  const byId = new Map(catalog.map(item => [item.bsgId ?? item.id, item]));
+  const byId = new Map(catalog.map(item => [item.id, item]));
   PRICE_LIST.set(rows => rows.map(row => {
-    const item = byId.get(row.bsgId ?? row.id);
+    const item = byId.get(row.id);
     if (!item) return { ...row, availableOnFleaMarket: false,
       prices: { latest: 0, avgDay: 0, trader: { name: "N/A", price: 0 } } };
-    return { ...row, id: item.id, bsgId: item.bsgId,
+    return { ...row,
       ruName: item.ruName, ruShortName: item.ruShortName,
       prices: item.prices, availableOnFleaMarket: item.availableOnFleaMarket };
   }));

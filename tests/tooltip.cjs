@@ -77,7 +77,7 @@ test("native seasonal quotes, stale data and RUB comparisons", () => {
   assert.equal(seasonPrice("gpu", data), null);
 });
 
-test("season ignores optional API key, refresh replaces prices and names, failed translation preserves cached names", async (t) => {
+test("refresh replaces prices and names, failed translation preserves cached names", async (t) => {
   const items = new Items();
   items.getItemTasksMap = async () => null;
   const original = global.fetch;
@@ -97,14 +97,14 @@ test("season ignores optional API key, refresh replaces prices and names, failed
     };
     return { ok: true, json: async () => ({ data: responses[name] }) };
   };
-  await items.fetchItems("ignored", "pvp-season");
+  await items.fetchItems("pvp-season");
   assert.equal(items.search(alias).prices.avgDay, 420);
   price = 456;
   alias = null;
-  await items.fetchItems("ignored", "pvp-season");
+  await items.fetchItems("pvp-season");
   assert.equal(items.search("Видеокарта").prices.avgDay, 456);
   alias = "Проверка обновления";
-  await items.fetchItems("ignored", "pvp-season");
+  await items.fetchItems("pvp-season");
   assert.equal(items.search(alias).id, "a");
   assert.equal(items.search("Видеокарта"), null);
   assert.equal(items.search("Graphics card").id, "a");
@@ -211,12 +211,15 @@ test("settings from ORBB ToolTip carry over once and new users get defaults", (t
   assert.equal(start("first use").enableTooltips, false);
   const previous = path.join(root, "tarkov-price-tooltip");
   fs.mkdirSync(previous);
-  const saved = JSON.stringify({ gameMode: "pvp-season", enableTooltips: true, language: "en" });
+  const kept = { gameMode: "pvp-season", enableTooltips: true, language: "en" };
+  // The last two are settings that no longer exist
+  const saved = JSON.stringify({ ...kept, tarkovMarketApiKey: "secret", lowestAcceptableScore: 5 });
   fs.writeFileSync(path.join(previous, "user-config.json"), saved);
   const config = start("Tarkov Price Checker");
-  assert.deepEqual(config, JSON.parse(saved));
+  assert.deepEqual(config, kept);
   setUserConfigData({ ...config, gameMode: "pve" });
   assert.equal(start("Tarkov Price Checker").gameMode, "pve");
+  assert.doesNotMatch(fs.readFileSync(path.join(userData, "user-config.json"), "utf8"), /secret/);
   assert.equal(fs.readFileSync(path.join(previous, "user-config.json"), "utf8"), saved);
 });
 

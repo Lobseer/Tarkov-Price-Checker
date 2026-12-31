@@ -41,7 +41,6 @@ export function gradeStyle(grade: number): { bg: string; fg: string } {
 // What the round does, or null if this is not ammo we hold a chart for
 export function ammoStatsFor(item: {
   id: string;
-  bsgId?: string;
 }): AmmoRow | null {
-  return AMMO_EFFECTIVENESS[item.bsgId ?? item.id] ?? null;
+  return AMMO_EFFECTIVENESS[item.id] ?? null;
 }

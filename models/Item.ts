@@ -9,9 +9,6 @@ export default class Item {
   slots: number;
   tasks: ItemTask[];
   icon: string;
-  // BSG/tarkov.dev item id; differs from id only on the Tarkov Market
-  // path (whose uid is its own scheme). Used to look up quest/hideout data
-  bsgId?: string;
   // Character level the flea market gates this item behind, when it gates
   // it at all ("Trading items of this type becomes available at level 25")
   fleaUnlockLevel?: number;
@@ -20,7 +17,6 @@ export default class Item {
 type ItemPrices = {
   latest: number;
   avgDay: number;
-  avgWeek?: number;
   symbol?: string;
   rubRate?: number;
   stale?: boolean;
@@ -53,7 +49,6 @@ export class ClientItem extends Item {
     super();
     this.availableOnFleaMarket = item.availableOnFleaMarket;
     this.id = item.id;
-    this.bsgId = item.bsgId;
     this.name = item.name;
     this.prices = item.prices;
     this.shortName = item.shortName;

@@ -27,4 +27,4 @@ license; full texts are available at the linked upstream projects.
 
 Item price data is provided by the community-run
 [tarkov.dev](https://tarkov.dev/) project ([the-hideout](https://github.com/the-hideout),
-MIT) and optionally by [Tarkov Market](https://tarkov-market.com/) with an API key.
+MIT).

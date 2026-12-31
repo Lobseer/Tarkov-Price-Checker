@@ -14,7 +14,6 @@ declare global {
       toggleFrameless: (enabled: boolean) => Promise<boolean>;
       toggleAlwaysOnTop: (enabled: boolean) => Promise<boolean>;
       getAllItems: () => Promise<any[]>;
-      validateApiKey: (apiKey: string) => Promise<boolean>;
       validateTarkovTrackerToken: (
         token: string
       ) => Promise<TrackerValidationResult>;
@@ -75,9 +74,6 @@ contextBridge.exposeInMainWorld("electron", {
   },
   getAllItems: () => {
     return ipcRenderer.invoke(IpcConstants.GetAllItems);
-  },
-  validateApiKey: (apiKey: string) => {
-    return ipcRenderer.invoke(IpcConstants.ValidateApiKey, apiKey);
   },
   validateTarkovTrackerToken: (token: string) => {
     return ipcRenderer.invoke(IpcConstants.ValidateTarkovTrackerToken, token);

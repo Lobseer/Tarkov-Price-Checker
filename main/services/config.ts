@@ -3,6 +3,14 @@ import fs from "fs";
 import path from "path";
 import { UserConfig } from "../../models/UserConfig";
 
+const REMOVED_SETTINGS = [
+  "tarkovMarketApiKey",
+  "lowestAcceptableScore",
+  "borderColorRed",
+  "borderColorGreen",
+  "borderColorBlue",
+];
+
 export function getUserConfigData(): UserConfig {
   const userDataPath = app.getPath("userData");
 
@@ -14,6 +22,9 @@ export function getUserConfigData(): UserConfig {
     encoding: "utf-8",
   });
   const userConfig: UserConfig = JSON.parse(fileData);
+  // Settings that no longer exist, an API key among them: gone from the file
+  // the next time it is saved
+  for (const key of REMOVED_SETTINGS) delete (userConfig as Record<string, unknown>)[key];
   return userConfig;
 }
 
@@ -52,11 +63,7 @@ function createUserConfigFile(userDataPath: string): void {
     enableTooltips: false,
     isFrameless: false,
     enableAlwaysOnTop: false,
-    tarkovMarketApiKey: "",
     tarkovTrackerApiToken: "",
-    borderColorRed: 82,
-    borderColorGreen: 89,
-    borderColorBlue: 90,
     enableMainWindowToggle: true,
     enableDeleteLowestItem: true,
     enableDeleteLastItem: true,

@@ -62,15 +62,10 @@ export default function PriceList() {
   const [showSettings, setShowSettings] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [soundVolume, setSoundVolume] = useState(1.0);
-  const [lowestAcceptableScore, setLowestAcceptableScore] = useState(50);
   const [enableTooltips, setEnableTooltips] = useState(false);
   const [isFrameless, setIsFrameless] = useState(false);
   const [enableAlwaysOnTop, setEnableAlwaysOnTop] = useState(false);
-  const [tarkovMarketApiKey, setTarkovMarketApiKey] = useState("");
   const [tarkovTrackerApiToken, setTarkovTrackerApiToken] = useState("");
-  const [borderColorRed, setBorderColorRed] = useState(82);
-  const [borderColorGreen, setBorderColorGreen] = useState(89);
-  const [borderColorBlue, setBorderColorBlue] = useState(90);
   const [enableMainWindowToggle, setEnableMainWindowToggle] = useState(true);
   const [enableDeleteLowestItem, setEnableDeleteLowestItem] = useState(true);
   const [enableDeleteLastItem, setEnableDeleteLastItem] = useState(true);
@@ -125,12 +120,7 @@ export default function PriceList() {
         setEnableTooltips(config.enableTooltips ?? false);
         setIsFrameless(config.isFrameless ?? false);
         setEnableAlwaysOnTop(config.enableAlwaysOnTop ?? false);
-        setTarkovMarketApiKey(config.tarkovMarketApiKey ?? "");
         setTarkovTrackerApiToken(config.tarkovTrackerApiToken ?? "");
-        setLowestAcceptableScore(config.lowestAcceptableScore ?? 50);
-        setBorderColorRed(config.borderColorRed ?? 82);
-        setBorderColorGreen(config.borderColorGreen ?? 89);
-        setBorderColorBlue(config.borderColorBlue ?? 90);
         setEnableMainWindowToggle(config.enableMainWindowToggle ?? true);
         setEnableDeleteLowestItem(config.enableDeleteLowestItem ?? true);
         setEnableDeleteLastItem(config.enableDeleteLastItem ?? true);
@@ -372,18 +362,8 @@ export default function PriceList() {
             onIsFramelessChange={setIsFrameless}
             enableAlwaysOnTop={enableAlwaysOnTop}
             onEnableAlwaysOnTopChange={setEnableAlwaysOnTop}
-            tarkovMarketApiKey={tarkovMarketApiKey}
-            onTarkovMarketApiKeyChange={setTarkovMarketApiKey}
             tarkovTrackerApiToken={tarkovTrackerApiToken}
             onTarkovTrackerApiTokenChange={setTarkovTrackerApiToken}
-            lowestAcceptableScore={lowestAcceptableScore}
-            onLowestAcceptableScoreChange={setLowestAcceptableScore}
-            borderColorRed={borderColorRed}
-            onBorderColorRedChange={setBorderColorRed}
-            borderColorGreen={borderColorGreen}
-            onBorderColorGreenChange={setBorderColorGreen}
-            borderColorBlue={borderColorBlue}
-            onBorderColorBlueChange={setBorderColorBlue}
             enableMainWindowToggle={enableMainWindowToggle}
             onEnableMainWindowToggleChange={setEnableMainWindowToggle}
             enableDeleteLowestItem={enableDeleteLowestItem}

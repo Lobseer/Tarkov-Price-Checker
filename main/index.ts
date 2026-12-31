@@ -102,15 +102,7 @@ function registerHotkeys(userConfig: UserConfig) {
 
       if (screenConfigureStep === 0) {
         const startTime = Date.now();
-        const redValue = userConfig.borderColorRed ?? 82;
-        const greenValue = userConfig.borderColorGreen ?? 89;
-        const blueValue = userConfig.borderColorBlue ?? 90;
-        console.log(
-          "Starting screen configure with values:",
-          redValue,
-          greenValue,
-          blueValue
-        );
+        console.log("Starting screen configure");
         mainWindow.webContents.send(
           IpcConstants.StartScreenConfigure
         );
@@ -118,21 +110,12 @@ function registerHotkeys(userConfig: UserConfig) {
           IpcConstants.DisableScreenConfigureNeeded
         );
         screenConfigureStep = 1;
-        // Get RGB border color values from config
 
         screenConfigureProcess = isDev()
           ? spawn(
-              path.join(app.getAppPath(), "/lib/ocr/configure_screen.exe"),
-              [redValue.toString(), greenValue.toString(), blueValue.toString()]
-              // {
-              //   detached: true,
-              //   shell: true,
-              // }
-            )
+              path.join(app.getAppPath(), "/lib/ocr/configure_screen.exe"))
           : spawn(
-              path.join(process.resourcesPath, "/ocr/configure_screen.exe"),
-              [redValue.toString(), greenValue.toString(), blueValue.toString()]
-            );
+              path.join(process.resourcesPath, "/ocr/configure_screen.exe"));
 
         screenConfigureProcess.stdout.setEncoding("utf-8");
         screenConfigureProcess.stdout.on("data", function (data) {
@@ -1189,7 +1172,6 @@ try {
       const initialUserConfig = getUserConfigData();
       items
         .fetchItems(
-          initialUserConfig.tarkovMarketApiKey,
           getGameMode(initialUserConfig),
           ENABLE_PROGRESS ? initialUserConfig.tarkovTrackerApiToken : undefined
         )
@@ -1200,7 +1182,6 @@ try {
               const userConfig = getUserConfigData();
               items
                 .fetchItems(
-                  userConfig.tarkovMarketApiKey,
                   getGameMode(userConfig),
                   ENABLE_PROGRESS ? userConfig.tarkovTrackerApiToken : undefined
                 )
@@ -1443,36 +1424,11 @@ try {
       return [];
     });
 
-    ipcMain.handle(
-      IpcConstants.ValidateApiKey,
-      async (_event, apiKey: string) => {
-        try {
-          const response = await fetch(
-            "https://api.tarkov-market.app/api/v1/items/all",
-            {
-              method: "GET",
-              headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
-                "x-api-key": apiKey,
-              },
-            }
-          );
-
-          return response.status === 200 || response.status === 204;
-        } catch (error) {
-          console.error("API key validation failed:", error);
-          return false;
-        }
-      }
-    );
-
     ipcMain.handle(IpcConstants.RefetchItems, async () => {
       try {
         if (items) {
           const userConfig = getUserConfigData();
           await items.fetchItems(
-            userConfig.tarkovMarketApiKey,
             getGameMode(userConfig),
             ENABLE_PROGRESS ? userConfig.tarkovTrackerApiToken : undefined
           );
@@ -1506,7 +1462,6 @@ try {
         const previous = getUserConfigData();
         setUserConfigData(userConfig);
         appTray?.setLanguage(getLanguage(userConfig));
-        if (ocr) ocr.lowestAcceptableScore = userConfig.lowestAcceptableScore ?? 50;
         const tokenChanged = ENABLE_PROGRESS && (
           (userConfig.tarkovTrackerApiToken ?? "") !== (previous.tarkovTrackerApiToken ?? ""));
         if (ENABLE_PROGRESS && (tokenChanged || (userConfig.syncToTracker !== false) !== (previous.syncToTracker !== false))) {
@@ -1703,160 +1658,7 @@ try {
       IpcConstants.ToggleScreenCalibration,
       async (_event, enabled: boolean) => {
         if (enabled) {
-          globalShortcut.register("F6", () => {
-            console.log("On step ", screenConfigureStep);
-            if (!mainWindow.isVisible()) {
-              appTray?.showWindow();
-            }
-
-            if (screenConfigureStep === 0) {
-              const startTime = Date.now();
-              const userConfig = getUserConfigData();
-              const redValue = userConfig.borderColorRed ?? 82;
-              const greenValue = userConfig.borderColorGreen ?? 89;
-              const blueValue = userConfig.borderColorBlue ?? 90;
-              console.log(
-                "Starting screen configure with values:",
-                redValue,
-                greenValue,
-                blueValue
-              );
-              mainWindow.webContents.send(
-                IpcConstants.StartScreenConfigure
-              );
-              mainWindow.webContents.send(
-                IpcConstants.DisableScreenConfigureNeeded
-              );
-              screenConfigureStep = 1;
-              // Get RGB border color values from config
-
-              screenConfigureProcess = isDev()
-                ? spawn(
-                    path.join(
-                      app.getAppPath(),
-                      "/lib/ocr/configure_screen.exe"
-                    ),
-                    [
-                      redValue.toString(),
-                      greenValue.toString(),
-                      blueValue.toString(),
-                    ]
-                    // {
-                    //   detached: true,
-                    //   shell: true,
-                    // }
-                  )
-                : spawn(
-                    path.join(
-                      process.resourcesPath,
-                      "/ocr/configure_screen.exe"
-                    ),
-                    [
-                      redValue.toString(),
-                      greenValue.toString(),
-                      blueValue.toString(),
-                    ]
-                  );
-
-              screenConfigureProcess.stdout.setEncoding("utf-8");
-              screenConfigureProcess.stdout.on("data", function (data) {
-                console.log("Screen configure stderr data:", data.toString());
-                isDev()
-                  ? console.log("stderr: " + data)
-                  : log.error("stderr: " + data);
-
-                if (
-                  data.toString().includes("Searching") &&
-                  screenConfigureStep === 3
-                ) {
-                  screenConfigureStep = 4;
-                  mainWindow.webContents.send(
-                    IpcConstants.ScreenConfigureScanningSingleRow
-                  );
-                }
-
-                if (
-                  data.toString().includes("RESULT||") &&
-                  screenConfigureStep === 4
-                ) {
-                  screenConfigureStep = 5;
-                  mainWindow.webContents.send(
-                    IpcConstants.ScreenConfigureScanComplete
-                  );
-
-                  const configData = data
-                    .toString()
-                    .replace("RESULT||", "")
-                    .split("||");
-                  const offsetX = configData[0];
-                  const offsetY = configData[1];
-                  const formattedConfigData = {
-                    offsetX: parseInt(offsetX),
-                    offsetY: parseInt(offsetY),
-                  };
-
-                  fs.writeFileSync(
-                    isDev()
-                      ? path.join(
-                          app.getAppPath(),
-                          "/lib/ocr/scanningConfig.json"
-                        )
-                      : path.join(
-                          process.resourcesPath,
-                          "/ocr/scanningConfig.json"
-                        ),
-                    JSON.stringify(formattedConfigData)
-                  );
-                }
-              });
-
-              screenConfigureProcess.on("close", function (code) {
-                console.log("Screen configure process closed with code:", code);
-                if (screenConfigureStep !== 5) {
-                  mainWindow.webContents.send(
-                    IpcConstants.EndScreenConfigure
-                  );
-                }
-                screenConfigureStep = 0;
-                screenConfigureProcess = null;
-              });
-
-              if (typeof screenConfigureProcess.pid !== "number") {
-                console.error(
-                  "Error: Failed to spawn subprocess. PID is undefined."
-                );
-                mainWindow.webContents.send(
-                  IpcConstants.ScreenConfigureFailed
-                );
-                // Throw an error or handle the failure
-              } else {
-                console.log(
-                  `Spawned subprocess correctly with PID: ${screenConfigureProcess.pid}`
-                );
-
-                const timeToWait = 1000 - (Date.now() - startTime);
-
-                setTimeout(
-                  () => {
-                    console.log("Screen configure step 1 complete");
-                    screenConfigureStep = 2;
-                    mainWindow.webContents.send(
-                      IpcConstants.ScreenConfigureStarted
-                    );
-                  },
-                  timeToWait > 0 ? timeToWait : 0
-                );
-              }
-            }
-
-            if (screenConfigureStep === 2 && screenConfigureProcess) {
-              console.log(
-                "Advancing to step 3, searching for single row dimensions"
-              );
-              screenConfigureStep = 3;
-              screenConfigureProcess.stdin.write("NEXT\n");
-            }
-          });
+          globalShortcut.register("F6", () => screenCalibrationStep?.());
         } else {
           globalShortcut.unregister("F6");
         }
