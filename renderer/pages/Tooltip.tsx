@@ -178,6 +178,7 @@ export function Tooltip() {
             damage={ammo.damage}
             projectiles={ammo.projectiles}
             tier={ammo.damageTier}
+            penetration={item.penetration}
           />
         )}
       </div>
@@ -219,15 +220,17 @@ function AmmoArmor({ ratings }: { ratings: readonly number[] }) {
 // Buckshot and flechette are quoted the way the game quotes them, per pellet.
 // The tier grades the whole shot against the rest of its calibre, so the
 // hardest-hitting round a gun can fire reads S even if nothing it hits is
-// wearing armour.
+// wearing armour. Penetration power needs no grade: the armour box is that.
 function AmmoDamage({
   damage,
   projectiles,
   tier,
+  penetration,
 }: {
   damage: number;
   projectiles: number;
   tier: number;
+  penetration?: number;
 }) {
   const { t } = useLanguage();
   const { bg, fg } = gradeStyle(tier);
@@ -248,6 +251,16 @@ function AmmoDamage({
           {tierLabel(tier)}
         </span>
       </div>
+      {penetration !== undefined && (
+        <>
+          <div className="mt-1.5 whitespace-nowrap text-[11px] text-surface-500 leading-tight">
+            {t("PEN")}
+          </div>
+          <div className="mt-0.5 text-[15px] text-white leading-tight">
+            {penetration}
+          </div>
+        </>
+      )}
     </div>
   );
 }

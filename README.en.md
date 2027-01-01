@@ -25,10 +25,11 @@ Works with both the English and the Russian version of the game. The item langua
 
 **Ammo stats.** Two more boxes appear next to the price of a round or an ammo pack:
 
-<img src="docs/images/en/ammo.png" alt="Tooltip for the M855A1 round with ratings by armor class and damage" width="398">
+<img src="docs/images/en/ammo.png" alt="Tooltip for the M855A1 round with ratings by armor class, damage and penetration" width="398">
 
 - **ARMOR**: a rating against each armor class, from **S** (almost always penetrates) to **F** (useless);
-- **DMG**: damage per shot, given per pellet for buckshot (`8×50`). The **S** to **F** rating compares a round only with others of the same caliber.
+- **DMG**: damage per shot, given per pellet for buckshot (`8×50`). The **S** to **F** rating compares a round only with others of the same caliber;
+- **PEN**: the round's penetration power, given per pellet for buckshot.
 
 **Search log.** The main window collects every item you hover, with the total flea market and trader value. It does not record items while the window is hidden.
 

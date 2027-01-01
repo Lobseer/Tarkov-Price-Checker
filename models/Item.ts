@@ -14,6 +14,8 @@ export default class Item {
   fleaUnlockLevel?: number;
   // For an ammo box, the round inside it
   ammoId?: string;
+  // Penetration power of a round, or of the round in the box
+  penetration?: number;
 }
 
 type ItemPrices = {

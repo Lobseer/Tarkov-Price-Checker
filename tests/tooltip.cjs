@@ -56,7 +56,7 @@ test("an ammo box shows the round inside it, and identical boxes are not ambiguo
   const box = (id, round) => ({ id, width: 1, height: 1, types: ["ammoBox", "noFlea"], containsItems: [{ item: round, count: 50 }] });
   const names = { round: "5.56x45mm M855A1", a: "5.56x45mm M855A1 ammo pack (50 pcs)", b: "5.45x39mm BP gs ammo pack (120 pcs)", c: "5.45x39mm BP gs ammo pack (120 pcs)", d: "5.8x42mm DBP191 ammo pack (20 pcs)", kit: "Gift case" };
   const responses = {
-    items: { items: { round: { id: M855A1, width: 1, height: 1, types: ["ammo"] }, a: box("a", M855A1), b: box("b", BP), c: box("c", BP), d: box("d", "no chart"),
+    items: { items: { [M855A1]: { id: M855A1, width: 1, height: 1, types: ["ammo"], properties: { penetrationPower: 44 } }, a: box("a", M855A1), b: box("b", BP), c: box("c", BP), d: box("d", "no chart"),
       kit: { id: "kit", width: 1, height: 1, types: ["container"], containsItems: [{ item: M855A1 }] } } },
     items_en: Object.fromEntries(Object.entries(names).map(([k, v]) => [`${k === "round" ? M855A1 : k} Name`, v])),
     items_ru: { "a Name": "Пачка патронов 5.56x45мм M855A1 (50 штук)", "b Name": "Пачка патронов 5.45x39мм БП гс (120 штук)", "c Name": "Пачка патронов 5.45x39мм БП гс (120 штук)" },
@@ -68,6 +68,8 @@ test("an ammo box shows the round inside it, and identical boxes are not ambiguo
   await items.fetchItems();
   const round = ammoStatsFor(items.search(names.round, 50));
   assert.ok(round);
+  for (const text of [names.round, names.a]) assert.equal(items.search(text, 50).penetration, 44, text);
+  assert.equal(items.search(names.kit, 50).penetration, undefined);
   for (const text of [names.a, "Пачка патронов 5.56x45мм M855A1 (50 штук)"]) assert.equal(ammoStatsFor(items.search(text, 50)), round, text);
   for (const text of [names.b, "Пачка патронов 5.45x39мм БП гс (120 штук)"]) assert.equal(ammoStatsFor(items.search(text, 50)), ammoStatsFor({ id: BP }), text);
   assert.ok(ammoStatsFor({ id: BP }));
@@ -131,6 +133,32 @@ test("a trader price whose rouble sign reads as a 2 is ignored", () => {
     ["Graphics card 289 794", "gpu"],
   ]) assert.equal(items.search(text, 50)?.id, id, text);
   for (const text of ["Неизвестный предмет 23", "gpu 24", "2 409 355"]) assert.equal(items.search(text, 50), null, text);
+});
+
+test("a same-named entry without any price does not hide the priced item", () => {
+  const build = (order) => {
+    const items = new Items();
+    items.items = order.map(([id, name, ruName, trader, avgDay = 0]) => ({ id, name, shortName: id, ruName, ruShortName: id,
+      prices: { latest: 0, avgDay, trader: { name: "N/A", price: trader } } }));
+    items.initializeSearchIndex();
+    return items;
+  };
+  const list = [
+    ["docs", "Document case", "Планшет для документов", 73686],
+    ["docs2", "Documents case", "Планшет для документов", 0],
+    ["flea", "Poster", "Плакат", 0, 500],
+    ["flea2", "Poster", "Плакат", 0],
+    ["a", "Girl poster", "Плакат с девушкой", 22000],
+    ["b", "Girl poster", "Плакат с девушкой", 5280],
+    ["c", "Armored case", "Бронированный кейс", 0],
+    ["d", "Armored case", "Бронированный кейс", 0],
+  ];
+  for (const items of [build(list), build([...list].reverse())]) {
+    for (const [text, id] of [["Планшет для документов", "docs"], ["Планшет для документов 23", "docs"], ["Documents case", "docs2"], ["Плакат", "flea"]]) {
+      assert.equal(items.search(text, 50)?.id, id, text);
+    }
+    for (const text of ["Плакат с девушкой", "Бронированный кейс"]) assert.equal(items.search(text, 50), null, text);
+  }
 });
 
 test("unidentified menu text and duplicate IDs do not choose a variant", () => {

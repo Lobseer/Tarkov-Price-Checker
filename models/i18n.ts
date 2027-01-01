@@ -14,6 +14,7 @@ const RU = {
   "(later)": "(позже)",
   ARMOR: "БРОНЯ",
   DMG: "УРОН",
+  PEN: "ПРОБИТИЕ",
 
   // Main window
   "Initial Screen Calibration Needed": "Требуется калибровка экрана",

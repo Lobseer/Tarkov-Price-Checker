@@ -35,6 +35,7 @@ type TarkovDevItem = {
   iconLink: string;
   types: string[];
   containsItems?: { item: string }[];
+  properties?: { penetrationPower?: number };
   sellToTrader: TarkovDevTraderOffer[];
   minLevelForFlea: number | null;
 };
@@ -86,6 +87,8 @@ function foldForOcr(text: string): string {
 // Keep collisions as explicit misses so a later, weaker match cannot
 // silently choose one variant. Multiple aliases of the same ID are fine.
 type NameMap = Map<string, string | null>;
+const hasPrice = ({ prices }: Item): boolean =>
+  !!(prices?.trader?.price || prices?.avgDay || prices?.latest);
 function addAlias(index: NameMap, key: string, id: string) {
   if (!key) return;
   if (!index.has(key)) index.set(key, id);
@@ -293,6 +296,9 @@ export default class Items {
           price: 0,
         };
 
+        const ammoId = (item.types ?? []).includes("ammoBox")
+          ? item.containsItems?.[0]?.item
+          : undefined;
         const seasonal = gameMode === "pvp-season";
         const quote = seasonal ? seasonPrice(item.id, itemsResponse.data, prices) : null;
         return {
@@ -314,9 +320,8 @@ export default class Items {
             typeof item.minLevelForFlea === "number" && item.minLevelForFlea > 0
               ? item.minLevelForFlea
               : undefined,
-          ammoId: (item.types ?? []).includes("ammoBox")
-            ? item.containsItems?.[0]?.item
-            : undefined,
+          ammoId,
+          penetration: itemsResponse.data.items[ammoId ?? item.id]?.properties?.penetrationPower,
         };
       }
     );
@@ -475,6 +480,10 @@ export default class Items {
     this.foldedNames.clear();
     this.foldedDigits.clear();
     this.coarseNames.clear();
+    const pricedNames = new Set<string>();
+    for (const item of this.items.filter(hasPrice)) {
+      for (const name of [item.name, item.ruName]) if (name) pricedNames.add(normalize(name));
+    }
     for (const item of this.items) {
       this.byId.set(item.id, item);
       // The game has pairs of identical boxes: same name, round and count. Either
@@ -483,6 +492,9 @@ export default class Items {
       if (item.ammoId && twin?.ammoId === item.ammoId) continue;
       for (const name of [item.name, item.ruName]) {
         if (!name) continue;
+        // Some cases have a second entry with the same name and no price at all.
+        // It has nothing to show, so it must not hide the one that does
+        if (!hasPrice(item) && pricedNames.has(normalize(name))) continue;
         addAlias(this.fullNames, normalize(name), item.id);
         addAlias(this.foldedNames, foldForOcr(name), item.id);
         addAlias(this.foldedDigits, foldDigits(name), item.id);
