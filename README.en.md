@@ -23,7 +23,7 @@ Works with both the English and the Russian version of the game. The item langua
 - **what the whole item is worth**: the flea market average and the best trader offer, plus the price per slot for items larger than 1x1;
 - **the quests and hideout upgrades that need it**, and how many. A tick in the circle means the item must be found in raid.
 
-**Ammo stats.** Two more boxes appear next to the price of a round:
+**Ammo stats.** Two more boxes appear next to the price of a round or an ammo pack:
 
 <img src="docs/images/en/ammo.png" alt="Tooltip for the M855A1 round with ratings by armor class and damage" width="398">
 

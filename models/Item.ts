@@ -12,6 +12,8 @@ export default class Item {
   // Character level the flea market gates this item behind, when it gates
   // it at all ("Trading items of this type becomes available at level 25")
   fleaUnlockLevel?: number;
+  // For an ammo box, the round inside it
+  ammoId?: string;
 }
 
 type ItemPrices = {

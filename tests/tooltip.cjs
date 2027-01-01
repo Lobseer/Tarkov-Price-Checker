@@ -48,6 +48,91 @@ test("a trader's refusal or a detached price sign after the name is ignored", ()
   }
 });
 
+test("an ammo box shows the round inside it, and identical boxes are not ambiguous", async (t) => {
+  const { ammoStatsFor } = require("../models/ammoEffectiveness");
+  const original = global.fetch;
+  t.after(() => { global.fetch = original; });
+  const M855A1 = "54527ac44bdc2d36668b4567", BP = "56dfef82d2720bbd668b4567";
+  const box = (id, round) => ({ id, width: 1, height: 1, types: ["ammoBox", "noFlea"], containsItems: [{ item: round, count: 50 }] });
+  const names = { round: "5.56x45mm M855A1", a: "5.56x45mm M855A1 ammo pack (50 pcs)", b: "5.45x39mm BP gs ammo pack (120 pcs)", c: "5.45x39mm BP gs ammo pack (120 pcs)", d: "5.8x42mm DBP191 ammo pack (20 pcs)", kit: "Gift case" };
+  const responses = {
+    items: { items: { round: { id: M855A1, width: 1, height: 1, types: ["ammo"] }, a: box("a", M855A1), b: box("b", BP), c: box("c", BP), d: box("d", "no chart"),
+      kit: { id: "kit", width: 1, height: 1, types: ["container"], containsItems: [{ item: M855A1 }] } } },
+    items_en: Object.fromEntries(Object.entries(names).map(([k, v]) => [`${k === "round" ? M855A1 : k} Name`, v])),
+    items_ru: { "a Name": "Пачка патронов 5.56x45мм M855A1 (50 штук)", "b Name": "Пачка патронов 5.45x39мм БП гс (120 штук)", "c Name": "Пачка патронов 5.45x39мм БП гс (120 штук)" },
+    traders: {}, traders_en: {}, traders_ru: {},
+  };
+  global.fetch = async (url) => ({ ok: true, json: async () => ({ data: responses[url.split("/").pop()] ?? {} }) });
+  const items = new Items();
+  items.getItemTasksMap = async () => null;
+  await items.fetchItems();
+  const round = ammoStatsFor(items.search(names.round, 50));
+  assert.ok(round);
+  for (const text of [names.a, "Пачка патронов 5.56x45мм M855A1 (50 штук)"]) assert.equal(ammoStatsFor(items.search(text, 50)), round, text);
+  for (const text of [names.b, "Пачка патронов 5.45x39мм БП гс (120 штук)"]) assert.equal(ammoStatsFor(items.search(text, 50)), ammoStatsFor({ id: BP }), text);
+  assert.ok(ammoStatsFor({ id: BP }));
+  assert.equal(ammoStatsFor(items.search(names.d, 50)), null);
+  assert.equal(ammoStatsFor(items.search(names.kit, 50)), null);
+});
+
+test("names read with several wrong digits, or with the stash hint after them, still match", () => {
+  const items = new Items();
+  items.items = [
+    ["ap", ".300 Blackout AP ammo pack (50 pcs)", "Пачка патронов .300 Blackout AP (50 штук)"],
+    ["m62", ".300 Blackout M62 Tracer ammo pack (50 pcs)", "Пачка патронов .300 Blackout M62 Tracer (50 штук)"],
+    ["acp", ".45 ACP AP ammo pack (50 pcs)", "Пачка патронов .45 ACP AP (50 штук)"],
+    ["pp", "7.62x39mm PP gzh", "7.62x39мм ПП гж"],
+    ...["БС", "БТ", "ПП", "ПС", "Т"].map((name) => [name, `5.45x39mm ${name} gs`, `5.45x39мм ${name} гс`]),
+    ["sugar", "Pack of sugar", "Пачка сахара"],
+    ["bp30", "BP pack (30 pcs)", "Пачка патронов БП (30 штук)"],
+    ["bp50", "BP pack (50 pcs)", "Пачка патронов БП (50 штук)"],
+  ].map(([id, name, ruName]) => ({ id, name, shortName: id, ruName, ruShortName: id }));
+  items.initializeSearchIndex();
+  // All but the last two are real reads from the app's log
+  for (const [text, id] of [
+    ["Пачка патронов .380 Blackout AP (58 штук)", "ap"],
+    ["Пачка патронов .380 Blackout АР (58 штук)", "ap"],
+    ["Пачка патронов .508 Blackout M62 Tracer (58 штук)", "m62"],
+    ["Пачка патронов 3828 Blackout M62 Tracer (50 штук)", "m62"],
+    ["Пачка патронов .45 ACP АР (58 штую", "acp"],
+    ["762х59мм ПП mk", "pp"],
+    ["5.45х59мм BC re", "БС"],
+    ["5.45х59мм БТ re", "БТ"],
+    ["5.45х59мм ПП re", "ПП"],
+    ["5.45х59мм ПС re", "ПС"],
+    ["Пачка сахара Переместить в СХРОН", "sugar"],
+    ["Пачка сахара Надеть в Уши", "sugar"],
+    ["Пачка патронов БП (30 штук)", "bp30"],
+  ]) assert.equal(items.search(text, 50)?.id, id, text);
+  // 30 or 50: the read does not say which
+  for (const text of ["Пачка патронов БП (88 штую", "Переместить в СХРОН"]) assert.equal(items.search(text, 50), null, text);
+});
+
+test("a trader price whose rouble sign reads as a 2 is ignored", () => {
+  const items = new Items();
+  items.items = [
+    ["tags", "Dogtag case", "Кейс для жетонов"],
+    ["keys", "Key tool", "Ключница"],
+    ["rfb", "Kel-Tec RFB 7.62x51 rifle", "Винтовка Kel-Tec RFB 7.62x51"],
+    ["k114", "Dorm room 114 key", "Ключ от комнаты 114 общежития"],
+    ["grip", "Type 20 pistol grip", "Пистолетная рукоятка для Type 20"],
+    ["gpu", "Graphics card", "Видеокарта"],
+  ].map(([id, name, ruName]) => ({ id, name, shortName: id, ruName, ruShortName: id }));
+  items.initializeSearchIndex();
+  for (const [text, id] of [
+    ["Кейс для жетонов 28", "tags"],
+    ["Кейс для жетонов 2 409 355", "tags"],
+    ["Кейс для жетонов =50", "tags"],
+    ["Ключница 230", "keys"],
+    ["Винтовка Kel-Tec RFB 7.62x51 24", "rfb"],
+    ["Ключ от комнаты 114 общежития 23", "k114"],
+    ["Пистолетная рукоятка для Type 20", "grip"],
+    ["Пистолетная рукоятка для Type 20 2345", "grip"],
+    ["Graphics card 289 794", "gpu"],
+  ]) assert.equal(items.search(text, 50)?.id, id, text);
+  for (const text of ["Неизвестный предмет 23", "gpu 24", "2 409 355"]) assert.equal(items.search(text, 50), null, text);
+});
+
 test("unidentified menu text and duplicate IDs do not choose a variant", () => {
   const items = catalog();
   for (const text of ["HIDEOUT", "Убежище", "stash", "Схрон", "Пачка патронов", "M4A1", "Пачка", "pack", "БП", "12345", "Неверная вещь GPU"]) {

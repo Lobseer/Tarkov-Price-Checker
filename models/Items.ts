@@ -34,6 +34,7 @@ type TarkovDevItem = {
   lastLowPrice: number | null;
   iconLink: string;
   types: string[];
+  containsItems?: { item: string }[];
   sellToTrader: TarkovDevTraderOffer[];
   minLevelForFlea: number | null;
 };
@@ -100,6 +101,16 @@ function foldDigits(text: string): string {
   return foldForOcr(text).replace(/9/g, "3");
 }
 
+// The game's zero has a dot inside and reads as 8, a 3 reads as 5, "Б" as "B",
+// "гж" as "mk" and "гс" as "re". One name can hold several of these: ".300
+// Blackout AP (50 штук)" comes back as ".508 Blackout AP (58 штук)", and
+// "5.45x39мм БС гс" as "5.45х59мм BC re". This last-chance fold merges them
+// all; names it can no longer tell apart are dropped.
+function foldCoarse(text: string): string {
+  return foldForOcr(text).replace(/[8б]/g, "0").replace(/[59]/g, "3")
+    .replace(/гж/g, "mk").replace(/гc/g, "re");
+}
+
 // A trader's tooltip carries the price on a second line, and OCR appends it
 // to the name: "9x19mm RIP" reads as "9x19mm RIP P2e88" and misses every
 // match. The price renders as a rouble sign plus digits, which OCR turns
@@ -115,6 +126,11 @@ function stripPriceTail(query: string): string {
   else return query;
   return tokens.slice(0, end).join(" ");
 }
+
+// The rouble sign often reads as a 2 instead: "Кейс для жетонов 2 409 355",
+// "Ключница 230". A few real names end in such a number too ("Type 20"), so
+// this is only worth trying once the whole text has matched nothing.
+const DIGIT_PRICE_TAIL = /\s+(?:[2=][0-9oOsSiIl!]{1,6}|2(?=\s))(?:\s+[0-9oOsSiIl!]{1,3})*$/;
 
 // Whether two folded names differ by at most one substitution, insertion or
 // deletion. Cheap single pass; the strings are already the same alphabet.
@@ -143,13 +159,15 @@ function withinOneEdit(a: string, b: string): boolean {
 }
 
 // For an item a trader will not buy, that second line is a sentence instead
-// of a price: "Бинт стерильный Торговец не покупает этот предмет". Each word
-// may carry one misread letter.
-function stripTraderNote(query: string): string {
+// of a price: "Бинт стерильный Торговец не покупает этот предмет". In the
+// stash it can be a hint: "Пачка сахара Переместить в СХРОН". Each word may
+// carry one misread letter.
+const TOOLTIP_NOTES = [["торговец", "не", "покупает"], ["переместить"], ["надеть", "в"]]
+  .map((note) => note.map(foldForOcr));
+function stripTooltipNote(query: string): string {
   const tokens = query.trim().split(/\s+/);
-  const note = ["торговец", "не", "покупает"].map(foldForOcr);
-  const start = tokens.findIndex((_, i) => i > 0 && note.every((word, n) =>
-    withinOneEdit(foldForOcr(tokens[i + n] ?? ""), word)));
+  const start = tokens.findIndex((_, i) => i > 0 && TOOLTIP_NOTES.some((note) =>
+    note.every((word, n) => withinOneEdit(foldForOcr(tokens[i + n] ?? ""), word))));
   return start > 0 ? tokens.slice(0, start).join(" ") : query;
 }
 
@@ -161,7 +179,7 @@ export default class Items {
   private shortNames: NameMap = new Map();
   private foldedNames: NameMap = new Map();
   private foldedDigits: NameMap = new Map();
-  private byLength = new Map<number, string[]>();
+  private coarseNames: NameMap = new Map();
   private translations = new Map<GameMode, Record<string, string>>();
   private ruTraders = new Map<GameMode, Record<string, string>>();
   // Repairs already logged, so hovering the same misread does not spam
@@ -296,6 +314,9 @@ export default class Items {
             typeof item.minLevelForFlea === "number" && item.minLevelForFlea > 0
               ? item.minLevelForFlea
               : undefined,
+          ammoId: (item.types ?? []).includes("ammoBox")
+            ? item.containsItems?.[0]?.item
+            : undefined,
         };
       }
     );
@@ -453,19 +474,19 @@ export default class Items {
     this.shortNames.clear();
     this.foldedNames.clear();
     this.foldedDigits.clear();
-    this.byLength.clear();
+    this.coarseNames.clear();
     for (const item of this.items) {
       this.byId.set(item.id, item);
+      // The game has pairs of identical boxes: same name, round and count. Either
+      // will do, where a clash of names would otherwise mean no answer at all
+      const twin = this.byId.get(this.fullNames.get(normalize(item.name)) ?? "");
+      if (item.ammoId && twin?.ammoId === item.ammoId) continue;
       for (const name of [item.name, item.ruName]) {
         if (!name) continue;
         addAlias(this.fullNames, normalize(name), item.id);
-        const key = foldForOcr(name);
-        if (!this.foldedNames.has(key) && key.length >= 7) {
-          if (!this.byLength.has(key.length)) this.byLength.set(key.length, []);
-          this.byLength.get(key.length).push(key);
-        }
-        addAlias(this.foldedNames, key, item.id);
+        addAlias(this.foldedNames, foldForOcr(name), item.id);
         addAlias(this.foldedDigits, foldDigits(name), item.id);
+        addAlias(this.coarseNames, foldCoarse(name), item.id);
       }
       for (const alias of [item.shortName, item.ruShortName]) {
         if (alias) addAlias(this.shortNames, normalize(alias), item.id);
@@ -474,7 +495,7 @@ export default class Items {
   }
 
   search(query: string, lowestAcceptableScore = 0): Item {
-    const searchQuery = stripTraderNote(query);
+    const searchQuery = stripTooltipNote(query);
     const raw = normalize(searchQuery);
     if (!/[a-zа-яё]/.test(raw) || raw.length < 2) return null;
     if (this.fullNames.has(raw)) return this.getItemById(this.fullNames.get(raw));
@@ -482,18 +503,23 @@ export default class Items {
     // These menu labels are also real short names for keys in the API.
     if (/^(hideout|stash|убежище|схрон)$/.test(stripped)) return null;
     const queries = raw === stripped ? [raw] : [raw, stripped];
+    const unpriced = raw.replace(DIGIT_PRICE_TAIL, "");
+    if (unpriced !== raw) queries.push(unpriced);
     if (stripped !== raw && this.fullNames.has(stripped)) {
       return this.getItemById(this.fullNames.get(stripped));
     }
     for (const query of queries) {
-      if (this.shortNames.has(query)) {
+      // Traders show full names, so a short one in front of a price is a fragment
+      if ((query !== unpriced || unpriced === raw) && this.shortNames.has(query)) {
         return query.length >= 3 ? this.getItemById(this.shortNames.get(query)) : null;
       }
       const key = foldForOcr(query);
       if (key.length < 4) continue;
       let id = this.foldedNames.get(key);
-      if (id === undefined) id = this.nearestName(key);
+      if (id === undefined) id = this.nearestName(key, this.foldedNames);
       if (id === undefined) id = this.foldedDigits.get(foldDigits(query));
+      if (id === undefined) id = this.coarseNames.get(foldCoarse(query));
+      if (id === undefined) id = this.nearestName(foldCoarse(query), this.coarseNames);
       if (id === null) return null;
       if (id) {
         const item = this.getItemById(id);
@@ -503,7 +529,7 @@ export default class Items {
     }
     // A Russian description reduced to its Latin model number can select
     // the wrong colour, calibre or attachment. Keep MiniSearch English-only.
-    // The trader note is Russian too, whatever is left in front of it.
+    // The tooltip's second line is Russian too, whatever is left in front of it.
     if (searchQuery !== query || /[а-яё]/.test(stripped) || stripped.length < 4) return null;
     const results = this.searchIndex.search(stripped);
     const top = results[0];
@@ -536,16 +562,13 @@ export default class Items {
   // character against a name this long is still identifying - but only when
   // exactly one item is that close. Two candidates means the read did not
   // say which, and no answer beats a guessed one.
-  private nearestName(query: string): string | null | undefined {
+  private nearestName(query: string, names: NameMap): string | null | undefined {
     if (query.length < 8) return undefined;
     let winner: string | undefined;
-    for (let n = query.length - 1; n <= query.length + 1; n++) {
-      for (const key of this.byLength.get(n) ?? []) {
-        if (!withinOneEdit(key, query)) continue;
-        const id = this.foldedNames.get(key);
-        if (!id || (winner && winner !== id)) return null;
-        winner = id;
-      }
+    for (const [key, id] of names) {
+      if (!withinOneEdit(key, query)) continue;
+      if (!id || (winner && winner !== id)) return null;
+      winner = id;
     }
     return winner;
   }
