@@ -1,7 +1,7 @@
 {
   "name": "tarkov-price-checker",
   "productName": "Tarkov Price Checker",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "In-game Escape from Tarkov price overlay for Russian and English clients",
   "main": ".vite/build/index.cjs",
   "scripts": {
