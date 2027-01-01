@@ -15,6 +15,8 @@ const RU = {
   ARMOR: "БРОНЯ",
   DMG: "УРОН",
   PEN: "ПРОБИТИЕ",
+  CLASS: "КЛАСС",
+  "NO PLATES": "БЕЗ ПЛИТ",
 
   // Main window
   "Initial Screen Calibration Needed": "Требуется калибровка экрана",

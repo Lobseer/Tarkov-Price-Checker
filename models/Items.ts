@@ -35,7 +35,12 @@ type TarkovDevItem = {
   iconLink: string;
   types: string[];
   containsItems?: { item: string }[];
-  properties?: { penetrationPower?: number };
+  properties?: {
+    penetrationPower?: number;
+    class?: number;
+    // Plate pockets list allowedPlates; built-in soft armour has a class
+    armorSlots?: { class?: number; allowedPlates?: string[] }[];
+  };
   sellToTrader: TarkovDevTraderOffer[];
   minLevelForFlea: number | null;
 };
@@ -82,6 +87,15 @@ function foldForOcr(text: string): string {
     .replace(/[авеёкмнорстух×]/g, (letter) => LOOKALIKES[letter])
     .replace(/[a-z]/g, (letter) => OCR_CONFUSABLES[letter] ?? letter)
     .replace(/[^a-zа-яё0-9]/g, "");
+}
+
+function armorClasses({ properties }: TarkovDevItem): Pick<Item, "armorClass" | "armorClassNoPlates"> {
+  // Ordinary glasses are listed as class 0
+  const armorClass = properties?.class || undefined;
+  const slots = properties?.armorSlots ?? [];
+  if (!armorClass || !slots.some((slot) => slot.allowedPlates)) return { armorClass };
+  const soft = Math.max(0, ...slots.map((slot) => slot.class ?? 0));
+  return { armorClass, armorClassNoPlates: soft < armorClass ? soft : undefined };
 }
 
 // Keep collisions as explicit misses so a later, weaker match cannot
@@ -322,6 +336,7 @@ export default class Items {
               : undefined,
           ammoId,
           penetration: itemsResponse.data.items[ammoId ?? item.id]?.properties?.penetrationPower,
+          ...armorClasses(item),
         };
       }
     );

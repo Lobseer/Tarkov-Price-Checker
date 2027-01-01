@@ -31,6 +31,13 @@ Works with both the English and the Russian version of the game. The item langua
 - **DMG**: damage per shot, given per pellet for buckshot (`8×50`). The **S** to **F** rating compares a round only with others of the same caliber;
 - **PEN**: the round's penetration power, given per pellet for buckshot.
 
+**Armor class.** The armor class appears next to the price of body armor, armor plates, helmets, face shields and protective glasses:
+
+<img src="docs/images/en/armor.png" alt="Tooltip for the 6B43 body armor with its class with and without plates" width="477">
+
+- **CLASS**: the item's class; for armor that takes plates, this is with its stock plates;
+- **NO PLATES**: the class of the same armor with the plates taken out. A dash means it gives no protection without them. The app cannot see which plates are inside.
+
 **Search log.** The main window collects every item you hover, with the total flea market and trader value. It does not record items while the window is hidden.
 
 <img src="docs/images/en/main.png" alt="Main window with the search log and totals" width="600">

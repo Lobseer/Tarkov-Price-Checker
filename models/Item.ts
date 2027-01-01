@@ -16,6 +16,12 @@ export default class Item {
   ammoId?: string;
   // Penetration power of a round, or of the round in the box
   penetration?: number;
+  // Armour class 1-6 of anything that protects. A vest that takes plates is
+  // rated with the plates it comes with
+  armorClass?: number;
+  // What is left of that vest's class once the plates are out, 0 for nothing.
+  // Only set where it differs
+  armorClassNoPlates?: number;
 }
 
 type ItemPrices = {

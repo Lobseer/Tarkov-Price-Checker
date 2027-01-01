@@ -77,6 +77,28 @@ test("an ammo box shows the round inside it, and identical boxes are not ambiguo
   assert.equal(ammoStatsFor(items.search(names.kit, 50)), null);
 });
 
+test("anything that protects carries its armour class, and vests what is left without plates", async (t) => {
+  const original = global.fetch;
+  t.after(() => { global.fetch = original; });
+  const plates = { nameId: "Front_plate", allowedPlates: ["plate"] }, soft = (n) => ({ nameId: "Soft_armor_front", class: n });
+  const properties = {
+    plate: { class: 6, armorSlots: [] },
+    helmet: { class: 4, armorSlots: [soft(4), soft(3)] },
+    visor: { class: 3 },
+    glasses: { class: 1 }, sunglasses: { class: 0 },
+    vest: { class: 6, armorSlots: [plates, soft(3), soft(2)] },
+    carrier: { class: 5, armorSlots: [plates] },
+    bare: { class: 2, armorSlots: [plates, soft(2)] },
+    rig: { capacity: 12 }, gun: undefined,
+  };
+  const expected = { plate: [6], helmet: [4], visor: [3], glasses: [1], sunglasses: [], vest: [6, 3], carrier: [5, 0], bare: [2], rig: [], gun: [] };
+  const items = Object.fromEntries(Object.entries(properties).map(([id, p]) => [id, { id, width: 1, height: 1, types: [], properties: p }]));
+  global.fetch = async (url) => ({ ok: true, json: async () => ({ data: url.endsWith("/items") ? { items } : {} }) });
+  for (const item of await new Items().getItemsPromise()) {
+    assert.deepEqual([item.armorClass, item.armorClassNoPlates], [expected[item.id][0], expected[item.id][1]], item.id);
+  }
+});
+
 test("names read with several wrong digits, or with the stash hint after them, still match", () => {
   const items = new Items();
   items.items = [

@@ -172,6 +172,9 @@ export function Tooltip() {
             </div>
           )}
         </div>
+        {item.armorClass && (
+          <ArmorClass armorClass={item.armorClass} noPlates={item.armorClassNoPlates} />
+        )}
         {ammo && <AmmoArmor ratings={ammo.classes} />}
         {ammo && (
           <AmmoDamage
@@ -186,6 +189,33 @@ export function Tooltip() {
   }
 
   return <div></div>;
+}
+
+// The class of a vest, plate, helmet or visor, numbered like the ammo chart so
+// the two can be compared. The plates inside a vest cannot be seen from its
+// name, so one that takes plates also shows what it is without them.
+function ArmorClass({ armorClass, noPlates }: { armorClass: number; noPlates?: number }) {
+  const { t } = useLanguage();
+  return (
+    <div className="p-1.5 bg-surface-900/95 border border-surface-700 rounded h-fit w-fit text-sm text-surface-300 font-['Bender'] font-black tracking-wide">
+      <div className="whitespace-nowrap text-[11px] text-surface-500 leading-tight">
+        {t("CLASS")}
+      </div>
+      <div className="mt-0.5 text-[15px] text-white leading-tight">
+        {ARMOR_CLASSES[armorClass - 1]}
+      </div>
+      {noPlates !== undefined && (
+        <>
+          <div className="mt-1.5 whitespace-nowrap text-[11px] text-surface-500 leading-tight">
+            {t("NO PLATES")}
+          </div>
+          <div className="mt-0.5 text-[15px] text-white leading-tight">
+            {ARMOR_CLASSES[noPlates - 1] ?? "—"}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
 // How the round does against each armour class, 1 at the top through 6, in
